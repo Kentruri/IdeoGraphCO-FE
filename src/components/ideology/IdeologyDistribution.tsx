@@ -25,7 +25,7 @@ export function IdeologyDistribution({
   predicted,
   className,
 }: IdeologyDistributionProps) {
-  const rows = [...IDEOLOGY_CLASSES].sort(
+  const rows = IDEOLOGY_CLASSES.toSorted(
     (a, b) => probabilities[b] - probabilities[a]
   );
   const maxProbability = probabilities[rows[0]];

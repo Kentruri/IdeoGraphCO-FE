@@ -34,7 +34,7 @@ function toListParams(filters: NewsFiltersValue): ArticleListParams {
     sourceCategory: filters.category === "todas" ? undefined : filters.category,
     // Ordenadas: la misma selección comparte caché sin importar el orden de clic
     ideologies:
-      filters.ideologies.length > 0 ? [...filters.ideologies].sort() : undefined,
+      filters.ideologies.length > 0 ? filters.ideologies.toSorted() : undefined,
     // Días del navegador, de su medianoche al último milisegundo
     publishedFrom: localDayBound(filters.from, "00:00:00"),
     publishedTo: localDayBound(filters.to, "23:59:59.999"),

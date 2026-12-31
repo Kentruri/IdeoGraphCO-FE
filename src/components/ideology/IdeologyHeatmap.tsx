@@ -136,9 +136,9 @@ export function IdeologyHeatmap({
   const pairTotal = activeProbability + probabilities[opposite];
   const pairShare =
     pairTotal > 0 ? Math.round((activeProbability / pairTotal) * 100) : 50;
-  const rank = [...HEATMAP_AXES]
-    .sort((a, b) => probabilities[b] - probabilities[a])
-    .indexOf(activeClass);
+  const rank = HEATMAP_AXES.toSorted(
+    (a, b) => probabilities[b] - probabilities[a]
+  ).indexOf(activeClass);
 
   return (
     <figure
