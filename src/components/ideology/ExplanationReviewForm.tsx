@@ -176,7 +176,7 @@ export function ExplanationReviewForm({
         tabIndex={-1}
         role="status"
         className={cn(
-          "scroll-mt-header border border-border bg-background px-4 py-3 outline-none",
+          "border border-border bg-background px-4 py-3 outline-none",
           className
         )}
       >

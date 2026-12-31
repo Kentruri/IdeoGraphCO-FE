@@ -170,8 +170,8 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
       aria-label="Mesa de redacción: clasifique un texto"
       className={
         standalone
-          ? "mx-auto w-full max-w-7xl scroll-mt-header px-4 pb-24 pt-12 sm:px-6"
-          : "mx-auto w-full max-w-7xl scroll-mt-header px-4 py-24 sm:px-6 md:py-32"
+          ? "mx-auto w-full max-w-7xl px-4 pb-24 pt-12 sm:px-6"
+          : "mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:py-32"
       }
     >
       <SectionOpen

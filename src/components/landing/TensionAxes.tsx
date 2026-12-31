@@ -81,7 +81,7 @@ export function TensionAxes() {
     <section
       id="clases"
       aria-label="Las ocho clases ideológicas"
-      className="mx-auto w-full max-w-7xl scroll-mt-header px-4 py-24 sm:px-6 md:py-32"
+      className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:py-32"
     >
       <SectionOpen
         title="Ocho clases, cuatro tensiones"

@@ -800,6 +800,8 @@ export default function IdeologyRadar3D({
       // Sin modificador la rueda es del scroll de la página.
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
+      // Con ⌘, Lenis movería la página a la vez que el mapa se acerca.
+      event.stopPropagation();
       stopMotion();
       view.distance = Math.min(
         DISTANCE.max,

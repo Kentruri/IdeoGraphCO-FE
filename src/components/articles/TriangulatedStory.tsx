@@ -55,7 +55,7 @@ export function TriangulatedStory({ synthesized, sources }: TriangulatedStoryPro
     <section
       id="version-triangulada"
       aria-labelledby="version-triangulada-titulo"
-      className="rule-double mt-16 scroll-mt-header pt-6"
+      className="rule-double mt-16 pt-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2

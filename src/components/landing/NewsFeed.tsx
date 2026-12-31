@@ -92,8 +92,8 @@ export function NewsFeed({ standalone = false }: { standalone?: boolean }) {
       aria-label="Noticias analizadas"
       className={
         standalone
-          ? "mx-auto w-full max-w-7xl scroll-mt-header px-4 pb-24 pt-12 sm:px-6"
-          : "mx-auto w-full max-w-7xl scroll-mt-header px-4 pb-24 pt-24 sm:px-6 md:pt-32"
+          ? "mx-auto w-full max-w-7xl px-4 pb-24 pt-12 sm:px-6"
+          : "mx-auto w-full max-w-7xl px-4 pb-24 pt-24 sm:px-6 md:pt-32"
       }
     >
       <SectionOpen

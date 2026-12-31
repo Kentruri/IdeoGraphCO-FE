@@ -164,7 +164,7 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
             <section
               id="mapa-de-calor"
               aria-labelledby="mapa-de-calor-titulo"
-              className="rule-double mt-16 scroll-mt-header pt-6"
+              className="rule-double mt-16 pt-6"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2

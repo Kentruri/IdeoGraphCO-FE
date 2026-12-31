@@ -16,6 +16,7 @@
   --font-heading: var(--font-archivo);
 
   /* Layout estructural: masthead (4rem) + fila de secciones (2.5rem). */
+  --spacing-masthead: 4rem;
   --spacing-header: 6.5rem;
   --spacing-aside: 24rem;
 
@@ -246,6 +247,13 @@
   }
   html {
     @apply font-sans;
+    /* Ni un ancla ni el foco del teclado quedan debajo del masthead fijo. El
+       medio rem de más deja ver el aro de foco entero. */
+    scroll-padding-top: calc(var(--spacing-masthead) + 0.5rem);
+
+    @media (width >= 64rem) {
+      scroll-padding-top: calc(var(--spacing-header) + 0.5rem);
+    }
   }
 
   /* Superficies de navegador tematizadas (craft floor: lo que no dibujas
