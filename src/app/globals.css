@@ -115,6 +115,11 @@
 }
 
 :root {
+  /* Controles nativos, barras de desplazamiento y lienzo en el mismo tema que
+     la página. Sigue a la clase `dark` y no a `light dark`, porque los tokens
+     dependen de esa clase: así nunca hay un calendario oscuro sobre papel. */
+  color-scheme: light;
+
   /* Tema claro "papel prensa": neutros cálidos (hue 75-85, chroma ≤ 0.014).
      Sin color de acento de marca: la única tinta expresiva es la paleta de
      8 clases (docs/design-system.md §1). */
@@ -178,6 +183,8 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   /* Misma paleta re-escalada para superficie oscura #171717 (validada). */
   --ideology-conservadurismo: #3987e5;
   --ideology-populismo: #d95926;

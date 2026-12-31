@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Archivo,
   Schibsted_Grotesk,
@@ -13,6 +13,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { API_URL } from "@/lib/api-url";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { themeInitScript } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { StoreProvider } from "@/store/provider";
 
@@ -49,20 +50,8 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
 };
 
-/**
- * Aplica la clase `dark` antes de la primera pintura para evitar el
- * parpadeo de tema. El estado vive en Redux (preferences.slice) y se
- * sincroniza con localStorage desde ThemeToggle.
- */
-const themeInitScript = `(function () {
-  try {
-    var stored = localStorage.getItem("theme");
-    var dark = stored
-      ? stored === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.classList.toggle("dark", dark);
-  } catch (_) {}
-})();`;
+/** El lienzo del navegador ya sale con el tema del sistema antes del CSS. */
+export const viewport: Viewport = { colorScheme: "light dark" };
 
 export default function RootLayout({
   children,
