@@ -26,6 +26,8 @@
 
   /* Entradas del sistema. --stagger lo fija cada componente. */
   --animate-fade-up: fade-up 0.5s var(--ease-out-expo) both;
+  /* Entre rutas (template.tsx). Sin retardo: el contenido nunca espera. */
+  --animate-route-in: route-in 0.28s var(--ease-out-expo);
   --animate-shimmer: shimmer 1.8s linear infinite;
   /* Titular "recién impreso": la tinta entra de izquierda a derecha. */
   --animate-ink-print: ink-print 0.7s var(--ease-out-expo) both;
@@ -55,6 +57,13 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  @keyframes route-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
     }
   }
 

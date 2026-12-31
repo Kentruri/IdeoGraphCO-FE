@@ -5,7 +5,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function ArticleDetailSkeleton() {
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_var(--spacing-aside)]">
-      <article className="space-y-6">
+      {/* En la serif de lectura (redonda e itálica) para que el navegador la
+          pida ya y esté lista cuando llegue el texto. */}
+      <p role="status" className="sr-only font-serif">
+        Cargando <em>la noticia</em>…
+      </p>
+      <article aria-hidden className="space-y-6">
         <Skeleton className="h-3.5 w-56" />
         <Skeleton className="h-3.5 w-72" />
         <Skeleton className="h-11 w-full" />
@@ -23,7 +28,7 @@ export function ArticleDetailSkeleton() {
         </div>
       </article>
 
-      <aside>
+      <aside aria-hidden>
         <div className="rule-double bg-card px-6 pb-6 pt-5 ring-1 ring-border sm:px-7 sm:pb-7">
           <Skeleton className="h-7 w-48" />
           <Skeleton className="mt-6 h-7 w-44 rounded-full" />

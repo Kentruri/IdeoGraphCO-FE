@@ -11,6 +11,7 @@ import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { API_URL } from "@/lib/api-url";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { StoreProvider } from "@/store/provider";
@@ -27,10 +28,13 @@ const schibsted = Schibsted_Grotesk({
   subsets: ["latin"],
   variable: "--font-schibsted",
 });
+/* Sin precarga: solo la usan la noticia y la ficha de una clase, y son 100 KB
+   que las demás páginas no necesitan. La noticia la pide desde su esqueleto. */
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-source-serif",
+  preload: false,
 });
 const splineMono = Spline_Sans_Mono({
   subsets: ["latin"],
@@ -77,7 +81,20 @@ export default function RootLayout({
         splineMono.variable
       )}
     >
-      <body className="flex min-h-screen flex-col antialiased">
+      <head>
+        {/* Casi todas las páginas piden noticias a la API al cargar. */}
+        <link
+          rel="preconnect"
+          href={new URL(API_URL).origin}
+          crossOrigin="anonymous"
+        />
+        {/* Las entradas al hacer scroll parten ocultas en el HTML del servidor:
+            sin JavaScript nadie las revelaría. */}
+        <noscript>
+          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+      </head>
+      <body className="flex min-h-dvh flex-col antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <SmoothScroll />
         <a
