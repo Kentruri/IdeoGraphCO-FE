@@ -222,7 +222,7 @@ export function TensionAxes() {
               onBlur={() => setActive(null)}
               aria-label={`${meta.label}: abrir ficha`}
               className={cn(
-                "group absolute z-10 flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-1.5 bg-background px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                "group absolute z-10 flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-1.5 bg-background px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 orientation
               )}
               style={{ left: `${left}%`, top: `${top}%` }}
@@ -251,7 +251,7 @@ export function TensionAxes() {
               />
               <span
                 className={cn(
-                  "whitespace-nowrap font-mono text-[11px] uppercase tracking-wide transition-colors duration-150 ease-out-expo md:text-xs",
+                  "whitespace-nowrap font-mono text-2xs uppercase tracking-wide transition-colors duration-150 ease-out-expo md:text-xs",
                   isActive
                     ? "font-bold text-foreground"
                     : isOpposite
@@ -342,7 +342,7 @@ function PairButton({
     <button
       type="button"
       onClick={(event) => onOpen(ideologyClass, event)}
-      className="cursor-pointer font-display text-lg font-bold tracking-tight outline-none transition-colors duration-150 ease-out-expo focus-visible:ring-2 focus-visible:ring-ring/60"
+      className="cursor-pointer font-display text-lg font-bold tracking-tight outline-none transition-colors duration-150 ease-out-expo focus-visible:ring-2 focus-visible:ring-ring"
     >
       {IDEOLOGY_META[ideologyClass].label}
     </button>

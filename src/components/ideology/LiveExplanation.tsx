@@ -114,7 +114,7 @@ export function LiveExplanation({
           Por qué esta clasificación
         </h4>
         {state.phase === "done" && (
-          <p className="font-mono text-[11px] text-muted-foreground">
+          <p className="font-mono text-2xs text-muted-foreground">
             IA: {state.explanation.model}, prompt v{state.explanation.prompt_version}
           </p>
         )}
@@ -167,14 +167,14 @@ export function LiveExplanation({
           )}
 
           {state.phase !== "connecting" && state.retryReason && (
-            <p className="mt-3 font-mono text-[11px] leading-5 text-muted-foreground">
+            <p className="mt-3 font-mono text-2xs leading-5 text-muted-foreground">
               La redacción anterior no cumplió una regla ({state.retryReason}). Se
               redacta de nuevo.
             </p>
           )}
 
           <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
+            <p className="font-mono text-2xs tabular-nums text-muted-foreground">
               {state.phase === "writing"
                 ? "redactando"
                 : "leyendo el texto con el codebook"}
@@ -197,7 +197,7 @@ export function LiveExplanation({
       {state.phase === "done" && (
         <>
           <p className="mt-1.5 text-sm leading-6 text-pretty">{state.explanation.text}</p>
-          <p className="mt-2 font-mono text-[11px] leading-5 text-muted-foreground">
+          <p className="mt-2 font-mono text-2xs leading-5 text-muted-foreground">
             {state.explanation.disclaimer}
           </p>
           <ExplanationReviewForm
@@ -213,7 +213,7 @@ export function LiveExplanation({
         <div className="mt-2 space-y-3">
           <p className="text-sm leading-6">{ERROR_COPY[state.error.code]}</p>
           {state.error.reason && state.error.code !== "explanation_failed" && (
-            <p className="font-mono text-[11px] leading-5 text-muted-foreground">
+            <p className="font-mono text-2xs leading-5 text-muted-foreground">
               motivo: {state.error.reason}
             </p>
           )}

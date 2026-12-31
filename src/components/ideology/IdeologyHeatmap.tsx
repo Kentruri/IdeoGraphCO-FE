@@ -110,19 +110,19 @@ export function IdeologyHeatmap({
         onPointerEnter={() => setPreview(index)}
         onPointerLeave={() => setPreview(null)}
         className={cn(
-          "flex cursor-pointer flex-col items-center whitespace-nowrap rounded-sm px-1 text-center outline-none transition-[color,scale] duration-150 ease-out-expo [text-shadow:0_0_3px_var(--heatmap-surface),0_0_3px_var(--heatmap-surface),0_0_6px_var(--heatmap-surface)] focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.97]",
+          "flex cursor-pointer flex-col items-center whitespace-nowrap rounded-sm px-1 text-center outline-none transition-[color,scale] duration-150 ease-out-expo [text-shadow:0_0_3px_var(--heatmap-surface),0_0_3px_var(--heatmap-surface),0_0_6px_var(--heatmap-surface)] focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
           isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
         )}
       >
         <span
           className={cn(
-            "text-[11px] leading-4 @md:text-xs",
+            "text-2xs leading-4 @md:text-xs",
             isActive ? "font-semibold" : "font-medium"
           )}
         >
           {meta.label}
         </span>
-        <span className="font-mono text-[11px] leading-4 tabular-nums">
+        <span className="font-mono text-2xs leading-4 tabular-nums">
           {formatProbability(probability)}
         </span>
       </button>
@@ -188,7 +188,7 @@ export function IdeologyHeatmap({
               {formatProbability(activeProbability)}
             </p>
           </div>
-          <p className="mt-1 font-mono text-[11px] leading-5 text-muted-foreground">
+          <p className="mt-1 font-mono text-2xs leading-5 text-muted-foreground">
             <span className="tabular-nums text-foreground">
               {RANK_ORDINALS[rank]}
             </span>{" "}
@@ -215,14 +215,14 @@ function HeatLegend({ flat }: { flat: boolean }) {
     <div className="border-t border-border pt-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-xs font-medium">Escala de calor</p>
-        <p className="font-mono text-[10px] text-muted-foreground">
+        <p className="font-mono text-3xs text-muted-foreground">
           probabilidad de la clase
         </p>
       </div>
       <div aria-hidden className="heat-ramp mt-2 h-1.5 rounded-full" />
       <div
         aria-hidden
-        className="relative mt-1.5 h-3 font-mono text-[10px] leading-none tabular-nums text-muted-foreground"
+        className="relative mt-1.5 h-3 font-mono text-3xs leading-none tabular-nums text-muted-foreground"
       >
         {LEGEND_TICKS.map(([probability, text], index) => (
           <span
@@ -241,7 +241,7 @@ function HeatLegend({ flat }: { flat: boolean }) {
           </span>
         ))}
       </div>
-      <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
+      <p className="mt-3 text-2xs leading-5 text-muted-foreground">
         {flat
           ? "El radio crece con la raíz cuadrada de la probabilidad, así las clases pequeñas siguen a la vista. El anillo discontinuo marca el reparto uniforme (12,5 %)."
           : "Cada punta nace del núcleo (0 %) y crece con la raíz cuadrada de la probabilidad, así las clases pequeñas siguen a la vista; el anillo discontinuo marca el reparto uniforme (12,5 %) y el color va del azul del centro (0 %) al rojo (100 %)."}

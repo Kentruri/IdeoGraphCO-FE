@@ -173,7 +173,7 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
                 >
                   Mapa de calor ideológico
                 </h2>
-                <p className="font-mono text-[11px] text-muted-foreground">
+                <p className="font-mono text-2xs text-muted-foreground">
                   modelo {article.ideology.modelVersion}
                 </p>
               </div>
@@ -309,7 +309,7 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
                 <IdeologyAxes probabilities={article.ideology.probabilities} />
               </div>
 
-              <p className="mt-7 border-t border-border pt-4 font-mono text-[11px] leading-5 text-muted-foreground">
+              <p className="mt-7 border-t border-border pt-4 font-mono text-2xs leading-5 text-muted-foreground">
                 Clasificación generada automáticamente (modelo{" "}
                 {article.ideology.modelVersion})
                 {article.sourcesCount > 1 &&

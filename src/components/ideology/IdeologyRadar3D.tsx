@@ -926,7 +926,7 @@ export default function IdeologyRadar3D({
               tickRefs.current[index] = node;
             }}
             aria-hidden
-            className="pointer-events-none absolute left-0 top-0 z-[1] font-mono text-[9px] leading-none text-muted-foreground tabular-nums will-change-transform"
+            className="pointer-events-none absolute left-0 top-0 z-[1] font-mono text-[0.5625rem] leading-none text-muted-foreground tabular-nums will-change-transform"
           >
             {text}
           </span>
@@ -945,7 +945,7 @@ export default function IdeologyRadar3D({
       </div>
 
       <div className="mt-2 flex items-center justify-between gap-3">
-        <p className="font-mono text-[10px] leading-4 text-muted-foreground">
+        <p className="font-mono text-3xs leading-4 text-muted-foreground">
           <span className="[@media(pointer:coarse)]:hidden">
             Arrastre en cualquier dirección para rodearlo · Ctrl o ⌘ + rueda para acercar
           </span>
@@ -964,7 +964,7 @@ export default function IdeologyRadar3D({
               type="button"
               aria-label={label}
               onClick={action}
-              className="grid size-8 place-items-center border border-border text-muted-foreground outline-none transition-[color,scale] duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.96]"
+              className="touch-target grid size-8 place-items-center border border-border text-muted-foreground outline-none transition-[color,scale] duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]"
             >
               <Icon aria-hidden className="size-3.5" />
             </button>

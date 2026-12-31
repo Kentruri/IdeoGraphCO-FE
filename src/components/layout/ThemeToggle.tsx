@@ -40,7 +40,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      className="relative"
+      className="touch-target relative"
       aria-label={
         theme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro"
       }

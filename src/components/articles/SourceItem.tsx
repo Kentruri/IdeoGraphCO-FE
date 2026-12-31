@@ -32,7 +32,7 @@ export function SourceItem({
           href={source.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-sm underline-offset-4 outline-none transition-colors duration-150 ease-out-expo hover:underline focus-visible:ring-2 focus-visible:ring-ring/60"
+          className="rounded-sm underline-offset-4 outline-none transition-colors duration-150 ease-out-expo hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           {source.title}
           <ArrowUpRight

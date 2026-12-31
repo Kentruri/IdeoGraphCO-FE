@@ -47,8 +47,9 @@ const NEUTRAL_LABEL: Record<(typeof NEUTRAL_OPTIONS)[number], string> = {
   no: "No",
 };
 
+/* 16 px en el celular: con menos, iOS acerca la página al enfocar el campo. */
 const FIELD_CLASS =
-  "w-full border border-border bg-card px-3 py-2 font-mono text-sm leading-6 shadow-none outline-none transition-colors duration-150 ease-out-expo placeholder:text-muted-foreground/70 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive";
+  "w-full border border-field bg-card px-3 py-2 font-mono text-base leading-6 md:text-sm md:leading-6 shadow-none outline-none transition-colors duration-150 ease-out-expo placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -184,7 +185,7 @@ export function ExplanationReviewForm({
           <Check aria-hidden className="size-4" />
           Ficha guardada
         </p>
-        <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+        <p className="mt-1 font-mono text-2xs text-muted-foreground">
           n.º {saved.slice(0, 8)}
         </p>
       </div>
@@ -245,7 +246,7 @@ export function ExplanationReviewForm({
           </fieldset>
         );
       })}
-      <p className="-mt-2 text-[11px] leading-4 text-muted-foreground">
+      <p className="-mt-2 text-2xs leading-4 text-muted-foreground">
         El apoyo es la lectura de la IA que redactó la explicación, no una medida de
         acierto del clasificador.
       </p>
@@ -295,7 +296,7 @@ export function ExplanationReviewForm({
           <label htmlFor={fieldId("notes")} className="text-xs font-medium">
             Notas (opcional)
           </label>
-          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+          <span className="font-mono text-2xs tabular-nums text-muted-foreground">
             {values.notes.length}/{REVIEW_NOTES_MAX_CHARS}
           </span>
         </div>
@@ -312,7 +313,7 @@ export function ExplanationReviewForm({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-        <p className="max-w-xs text-[11px] leading-4 text-muted-foreground">
+        <p className="max-w-xs text-2xs leading-4 text-muted-foreground">
           Al guardar la ficha se guardan el titular, el texto, la clasificación y la
           explicación en la base de datos del prototipo.
         </p>
@@ -351,7 +352,7 @@ function ChoiceChip({
   note?: string;
 }) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-1.5 border border-border px-3 py-1.5 font-mono text-xs transition-colors duration-150 ease-out-expo hover:border-foreground has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40">
+    <label className="touch-target inline-flex cursor-pointer items-center gap-1.5 border border-border px-3 py-1.5 font-mono text-xs transition-colors duration-150 ease-out-expo hover:border-foreground has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
       <input
         id={id}
         type="radio"
@@ -363,7 +364,7 @@ function ChoiceChip({
       />
       {label}
       {note && (
-        <span className="border border-current px-1 text-[10px] leading-4 opacity-80">
+        <span className="border border-current px-1 text-3xs leading-4 opacity-80">
           {note}
         </span>
       )}

@@ -272,7 +272,7 @@ export function IdeologyRadial({
               key={ring}
               aria-hidden
               style={boxPercent(x, y)}
-              className="pointer-events-none absolute -translate-y-full font-mono text-[9px] leading-none tabular-nums text-muted-foreground [text-shadow:0_0_2px_var(--heatmap-surface),0_0_2px_var(--heatmap-surface),0_0_3px_var(--heatmap-surface)]"
+              className="pointer-events-none absolute -translate-y-full font-mono text-[0.5625rem] leading-none tabular-nums text-muted-foreground [text-shadow:0_0_2px_var(--heatmap-surface),0_0_2px_var(--heatmap-surface),0_0_3px_var(--heatmap-surface)]"
             >
               {text}
             </span>

@@ -27,12 +27,12 @@ export function IdeologyExplanation({
         <h3 id="explicacion-clasificacion" className="text-sm font-semibold">
           Por qué esta clasificación
         </h3>
-        <p className="font-mono text-[11px] text-muted-foreground">
+        <p className="font-mono text-2xs text-muted-foreground">
           IA · {explanation.model}
         </p>
       </div>
       <p className="mt-1.5 text-sm leading-6 text-pretty">{explanation.text}</p>
-      <p className="mt-2 font-mono text-[11px] leading-5 text-muted-foreground">
+      <p className="mt-2 font-mono text-2xs leading-5 text-muted-foreground">
         {explanation.disclaimer}
       </p>
     </section>

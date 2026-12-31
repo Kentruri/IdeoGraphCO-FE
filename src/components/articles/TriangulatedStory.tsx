@@ -64,7 +64,7 @@ export function TriangulatedStory({ synthesized, sources }: TriangulatedStoryPro
         >
           Versión triangulada
         </h2>
-        <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
+        <p className="font-mono text-2xs tabular-nums text-muted-foreground">
           {sources.length} medios · {synthesized.model}
         </p>
       </div>
@@ -86,7 +86,7 @@ export function TriangulatedStory({ synthesized, sources }: TriangulatedStoryPro
         >
           {synthesized.title}
         </h3>
-        <p className="mt-3 font-mono text-[11px] text-muted-foreground">
+        <p className="mt-3 font-mono text-2xs text-muted-foreground">
           Texto sintético redactado por IA ({synthesized.model}) ·{" "}
           <time dateTime={synthesized.generatedAt}>
             {formatDate(synthesized.generatedAt)}
