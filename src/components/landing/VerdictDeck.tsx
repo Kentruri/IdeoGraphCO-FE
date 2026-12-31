@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight, Pause, Play } from "lucide-react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 
 import { IdeologyBadge } from "@/components/ideology/IdeologyBadge";
@@ -96,9 +96,9 @@ const SHUFFLE_INTERVAL = 3200;
  * La pila de veredictos: los primeros recortes reales del corpus, apilados
  * en 3D con los materiales del sistema. Se baraja sola (la tarjeta frontal
  * se levanta, pasa por delante y se archiva al fondo), el cursor inclina
- * la pila, el hover la pausa, la tarjeta frontal enlaza a su noticia y un
- * control aparte pasa a la siguiente. Con reduced-motion queda abanicada
- * y estática; los cambios son en seco.
+ * la pila, el hover y el foco del teclado la detienen, la tarjeta frontal
+ * enlaza a su noticia y dos controles aparte la pausan o pasan a la siguiente.
+ * Con reduced-motion queda abanicada y estática; los cambios son en seco.
  */
 export function VerdictDeck({ className }: { className?: string }) {
   const reduce = useReducedMotion();
@@ -122,7 +122,11 @@ export function VerdictDeck({ className }: { className?: string }) {
 
   const [order, setOrder] = useState<number[]>([]);
   const [lastArchived, setLastArchived] = useState<number | null>(null);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  /** Pausa pedida con el botón: dura hasta que se reanude. */
+  const [stopped, setStopped] = useState(false);
+  const paused = hovered || focused || stopped;
 
   const cardCount = cards?.length ?? 0;
 
@@ -138,7 +142,8 @@ export function VerdictDeck({ className }: { className?: string }) {
     });
   }, []);
 
-  /* Barajado automático, pausado en hover/foco y con la pestaña oculta. */
+  /* Barajado automático: se detiene con el botón, en hover, con el foco del
+     teclado dentro y con la pestaña oculta. */
   useEffect(() => {
     if (reduce || paused || cardCount < 2) return;
     const id = setInterval(() => {
@@ -190,10 +195,15 @@ export function VerdictDeck({ className }: { className?: string }) {
     <div
       ref={containerRef}
       className={cn("relative", className)}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(event) => setFocused(event.target.matches(":focus-visible"))}
+      onBlur={(event) => {
+        // Pasar de un control a otro de la pila no la pone en marcha.
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setFocused(false);
+        }
+      }}
     >
       <div className="perspective-distant transform-3d relative mx-auto w-[min(100%,23rem)] pb-20 pt-6">
         <motion.div
@@ -310,21 +320,44 @@ export function VerdictDeck({ className }: { className?: string }) {
         className="absolute inset-x-[16%] bottom-14 h-5 rounded-[50%] bg-foreground/15 blur-lg"
       />
 
-      {/* Folio de la pila: posición + pasar recorte. */}
+      {/* Folio de la pila: posición, pausa y pasar recorte. */}
       <div className="relative flex items-center justify-center gap-3">
-        <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
+        <p className="font-mono text-2xs tabular-nums text-muted-foreground">
           {cardCount > 0 ? `${(order[0] ?? 0) + 1} / ${cardCount}` : "– / –"}
         </p>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          aria-label="Pasar al siguiente recorte"
-          disabled={cardCount < 2}
-          onClick={advance}
-        >
-          <ChevronRight className="size-4 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out-expo motion-safe:group-hover/button:translate-x-0.5" />
-        </Button>
-        <p className="font-mono text-[10px] text-muted-foreground">
+        <div className="flex gap-1.5">
+          {/* Con reduced-motion no hay barajado que pausar. */}
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label={
+              stopped ? "Reanudar el paso de recortes" : "Pausar el paso de recortes"
+            }
+            disabled={cardCount < 2}
+            onClick={() => setStopped((current) => !current)}
+            className="touch-target motion-reduce:hidden"
+          >
+            {stopped ? (
+              <Play aria-hidden className="size-3.5" />
+            ) : (
+              <Pause aria-hidden className="size-3.5" />
+            )}
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label="Pasar al siguiente recorte"
+            disabled={cardCount < 2}
+            onClick={advance}
+            className="touch-target"
+          >
+            <ChevronRight
+              aria-hidden
+              className="size-4 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out-expo motion-safe:group-hover/button:translate-x-0.5"
+            />
+          </Button>
+        </div>
+        <p className="font-mono text-3xs text-muted-foreground">
           {isError && !data
             ? "mediciones ilustrativas (sin conexión al corpus)"
             : "recortes recientes del corpus"}
@@ -338,7 +371,7 @@ function DeckCardBody({ card, front }: { card: DeckCard; front: boolean }) {
   return (
     <div className="flex flex-col gap-2.5 p-5">
       <IdeologyStrip probabilities={card.distribution} className="h-1" />
-      <p className="flex items-baseline justify-between gap-2 pt-1 font-mono text-[11px] text-muted-foreground">
+      <p className="flex items-baseline justify-between gap-2 pt-1 font-mono text-2xs text-muted-foreground">
         <span className="truncate">
           {card.source} · {card.when}
         </span>
@@ -348,9 +381,9 @@ function DeckCardBody({ card, front }: { card: DeckCard; front: boolean }) {
           </span>
         )}
       </p>
-      <h3 className="line-clamp-2 font-display text-lg font-bold leading-snug tracking-tight text-balance">
+      <h2 className="line-clamp-2 font-display text-lg font-bold leading-snug tracking-tight text-balance">
         {card.headline}
-      </h3>
+      </h2>
       {card.subtitle && (
         <p className="line-clamp-1 text-xs leading-5 text-muted-foreground">
           {card.subtitle}
@@ -368,7 +401,7 @@ function DeckCardBody({ card, front }: { card: DeckCard; front: boolean }) {
             tabIndex={front ? 0 : -1}
             aria-label={`Leer la noticia: ${card.headline}`}
             onClick={(event) => event.stopPropagation()}
-            className="group/link -m-2 flex items-center gap-1 p-2 font-mono text-[11px] text-muted-foreground outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="group/link -m-2 flex items-center gap-1 p-2 font-mono text-2xs text-muted-foreground outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             Leer la noticia
             <ArrowRight
