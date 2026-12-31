@@ -54,22 +54,25 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
       {article && (
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_var(--spacing-aside)]">
           <article>
-            {/* Miga de pan */}
-            <nav
-              aria-label="Miga de pan"
-              className="mb-8 flex items-center gap-1 font-mono text-xs text-muted-foreground"
-            >
-              <Link
-                href="/noticias"
-                className="rounded-sm outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            <nav aria-label="Miga de pan" className="mb-8">
+              <ol
+                role="list"
+                className="flex items-center gap-1 font-mono text-xs text-muted-foreground"
               >
-                Noticias
-              </Link>
-              <ChevronRight aria-hidden className="size-3" />
-              <span aria-current="page">
-                {getSourceCategoryMeta(article.source.category)?.label ??
-                  article.source.category}
-              </span>
+                <li>
+                  <Link
+                    href="/noticias"
+                    className="rounded-sm outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    Noticias
+                  </Link>
+                </li>
+                <li className="flex items-center gap-1">
+                  <ChevronRight aria-hidden className="size-3" />
+                  {getSourceCategoryMeta(article.source.category)?.label ??
+                    article.source.category}
+                </li>
+              </ol>
             </nav>
 
             <header className="space-y-5">

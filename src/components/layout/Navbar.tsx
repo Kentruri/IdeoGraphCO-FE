@@ -56,21 +56,20 @@ export function Navbar() {
                 {SITE_NAME}
               </SheetTitle>
             </SheetHeader>
-            <div className="flex flex-col gap-1 px-4 pb-6">
-              <SearchBar
-                className="mb-3"
-                onNavigate={() => setMobileMenuOpen(false)}
-              />
-              {NAV_LINKS.map((link) => (
-                <MobileNavLink
-                  key={link.href}
-                  href={link.href}
-                  active={pathname === link.href}
-                  onNavigate={() => setMobileMenuOpen(false)}
-                >
-                  {link.label}
-                </MobileNavLink>
-              ))}
+            <div className="flex flex-col gap-4 px-4 pb-6">
+              <SearchBar onNavigate={() => setMobileMenuOpen(false)} />
+              <nav aria-label="Secciones" className="flex flex-col gap-1">
+                {NAV_LINKS.map((link) => (
+                  <MobileNavLink
+                    key={link.href}
+                    href={link.href}
+                    active={pathname === link.href}
+                    onNavigate={() => setMobileMenuOpen(false)}
+                  >
+                    {link.label}
+                  </MobileNavLink>
+                ))}
+              </nav>
             </div>
           </SheetContent>
         </Sheet>

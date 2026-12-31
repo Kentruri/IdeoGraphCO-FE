@@ -11,7 +11,10 @@ interface FeaturedArticleCardProps {
   article: Article;
 }
 
-/** Apertura de portada: foto a 7 columnas y titular editorial a 5. */
+/**
+ * Apertura de portada: foto a 7 columnas y titular editorial a 5. Como en
+ * ArticleCard, el enlace del titular cubre toda la pieza.
+ */
 export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
   const categoryMeta = getSourceCategoryMeta(article.source.category);
   const placeholder = (
@@ -21,12 +24,8 @@ export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
   );
 
   return (
-    <article className="group relative border-b border-border pb-16 focus-within:ring-2 focus-within:ring-ring/60 focus-within:ring-offset-4 focus-within:ring-offset-background">
-      <Link
-        href={`/noticia/${article.slug}`}
-        className="grid gap-6 outline-none md:grid-cols-12 md:gap-8"
-        aria-label={article.title}
-      >
+    <article className="group relative border-b border-border pb-16 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-offset-4 has-[a:focus-visible]:ring-offset-background">
+      <div className="relative grid gap-6 md:grid-cols-12 md:gap-8">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted md:col-span-7">
           {article.imageUrl ? (
             <NewsImage
@@ -59,7 +58,12 @@ export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
           </p>
 
           <h2 className="font-display text-3xl font-extrabold leading-[1.02] tracking-tight text-balance md:text-4xl lg:text-[2.75rem]">
-            {article.title}
+            <Link
+              href={`/noticia/${article.slug}`}
+              className="outline-none after:absolute after:inset-0"
+            >
+              {article.title}
+            </Link>
           </h2>
 
           {article.subtitle && (
@@ -85,7 +89,7 @@ export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
             />
           </div>
         </div>
-      </Link>
+      </div>
     </article>
   );
 }

@@ -104,9 +104,6 @@ export function LiveExplanation({
     <section
       aria-labelledby="explicacion-en-vivo"
       aria-busy={streaming}
-      // El veredicto entero es una región aria-live: aquí no, para que el
-      // lector no lea cada trozo del párrafo. Los avisos van en el status.
-      aria-live="off"
       className={cn("border-t border-border pt-5", className)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">

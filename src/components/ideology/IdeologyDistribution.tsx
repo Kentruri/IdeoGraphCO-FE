@@ -31,14 +31,15 @@ export function IdeologyDistribution({
   const maxProbability = probabilities[rows[0]];
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    // Sin viñetas, Safari deja de anunciarla como lista si no se le dice.
+    <ol role="list" className={cn("flex flex-col gap-3", className)}>
       {rows.map((ideologyClass, index) => {
         const meta = IDEOLOGY_META[ideologyClass];
         const probability = probabilities[ideologyClass];
         const isPredicted = ideologyClass === predicted;
 
         return (
-          <div
+          <li
             key={ideologyClass}
             className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3"
           >
@@ -81,9 +82,9 @@ export function IdeologyDistribution({
             >
               {formatProbability(probability)}
             </span>
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }
