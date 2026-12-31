@@ -118,7 +118,9 @@ export function NewsFilters({ value, onChange }: NewsFiltersProps) {
         <div
           role="group"
           aria-labelledby="filtro-fuente"
-          className="-mb-px flex max-w-full items-end gap-1 overflow-x-auto border-b border-border"
+          // Las pestañas se montan 1 px sobre la línea: sin `overflow-y-hidden`,
+          // ese píxel abre una barra vertical donde las barras siempre se ven.
+          className="-mb-px flex max-w-full items-end gap-1 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:thin]"
         >
           <ArchiveTab
             active={value.category === "todas"}
