@@ -15,7 +15,13 @@
   --font-display: var(--font-archivo);
   --font-heading: var(--font-archivo);
 
+  /* Letra pequeña de instrumento (11 y 10 px con el tamaño base del
+     navegador). En rem para que crezca si alguien agranda la letra. */
+  --text-2xs: 0.6875rem;
+  --text-3xs: 0.625rem;
+
   /* Layout estructural: masthead (4rem) + fila de secciones (2.5rem). */
+  --spacing-masthead: 4rem;
   --spacing-header: 6.5rem;
   --spacing-aside: 24rem;
 
@@ -26,6 +32,8 @@
 
   /* Entradas del sistema. --stagger lo fija cada componente. */
   --animate-fade-up: fade-up 0.5s var(--ease-out-expo) both;
+  /* Entre rutas (template.tsx). Sin retardo: el contenido nunca espera. */
+  --animate-route-in: route-in 0.28s var(--ease-out-expo);
   --animate-shimmer: shimmer 1.8s linear infinite;
   /* Titular "recién impreso": la tinta entra de izquierda a derecha. */
   --animate-ink-print: ink-print 0.7s var(--ease-out-expo) both;
@@ -58,6 +66,13 @@
     }
   }
 
+  @keyframes route-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
   @keyframes shimmer {
     from {
       background-position: 150% 0;
@@ -82,6 +97,7 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-field: var(--field);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -106,6 +122,11 @@
 }
 
 :root {
+  /* Controles nativos, barras de desplazamiento y lienzo en el mismo tema que
+     la página. Sigue a la clase `dark` y no a `light dark`, porque los tokens
+     dependen de esa clase: así nunca hay un calendario oscuro sobre papel. */
+  color-scheme: light;
+
   /* Tema claro "papel prensa": neutros cálidos (hue 75-85, chroma ≤ 0.014).
      Sin color de acento de marca: la única tinta expresiva es la paleta de
      8 clases (docs/design-system.md §1). */
@@ -126,6 +147,8 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.885 0.008 85);
   --input: oklch(0.885 0.008 85);
+  /* Borde de campo: delimita dónde se escribe, así que llega a 3:1. */
+  --field: oklch(0.64 0.012 80);
   --ring: oklch(0.52 0.02 75);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -169,6 +192,8 @@
 }
 
 .dark {
+  color-scheme: dark;
+
   /* Misma paleta re-escalada para superficie oscura #171717 (validada). */
   --ideology-conservadurismo: #3987e5;
   --ideology-populismo: #d95926;
@@ -205,6 +230,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
+  --field: oklch(0.51 0.008 85);
   --ring: oklch(0.62 0.012 85);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -221,15 +247,51 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Contraste alto pedido al sistema: se refuerza lo que aquí es sutil a
+   propósito (líneas finas y texto secundario). */
+@media (prefers-contrast: more) {
+  :root {
+    --border: oklch(0.55 0.012 80);
+    --field: oklch(0.36 0.014 75);
+    --muted-foreground: oklch(0.33 0.014 75);
+    --ring: oklch(0.19 0.01 75);
+  }
+  .dark {
+    --border: oklch(0.65 0.008 85);
+    --field: oklch(0.8 0.008 85);
+    --muted-foreground: oklch(0.86 0.008 85);
+    --ring: oklch(0.945 0.005 85);
+  }
+}
+
+/* Área táctil de 44 px donde se apunta con el dedo. */
+@utility touch-target {
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border outline-ring;
   }
   html {
     @apply font-sans;
+    /* Barra visible (3:1 o más) y del ancho del sistema, fácil de agarrar. */
+    scrollbar-color: var(--ring) transparent;
+    /* Ni un ancla ni el foco del teclado quedan debajo del masthead fijo. El
+       medio rem de más deja ver el aro de foco entero. */
+    scroll-padding-top: calc(var(--spacing-masthead) + 0.5rem);
+
+    @media (width >= 64rem) {
+      scroll-padding-top: calc(var(--spacing-header) + 0.5rem);
+    }
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Una palabra o un enlace largos no ensanchan la página en el celular. */
+    overflow-wrap: break-word;
   }
 
   /* Superficies de navegador tematizadas (craft floor: lo que no dibujas
@@ -242,10 +304,6 @@
   textarea {
     caret-color: var(--foreground);
   }
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
-  }
 
   /* Lo que no admite variante por utilidad se neutraliza aquí; el cambio
      de estado se conserva, solo se vuelve inmediato. */
@@ -254,6 +312,29 @@
     [data-slot="sheet-overlay"] {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Colores forzados (alto contraste de Windows): el sistema quita las
+     sombras, y los aros de foco son sombras; también cambia los fondos, así
+     que lo elegido no puede distinguirse solo por ellos. */
+  @media (forced-colors: active) {
+    :focus-visible,
+    label:has(> input:focus-visible) {
+      outline: 2px solid Highlight !important;
+      outline-offset: 2px !important;
+    }
+    :is(a, button)[aria-current="page"],
+    [aria-pressed="true"],
+    label:has(> input:checked) {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      color: HighlightText !important;
+    }
+    /* Aquí el color es el dato: puntos, barras y cintas de las ocho clases. */
+    [style*="--ideology-"],
+    .heat-ramp {
+      forced-color-adjust: none;
     }
   }
 }

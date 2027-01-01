@@ -4,6 +4,7 @@ import {
   adaptArticleDetail,
   adaptPaginatedArticles,
 } from "@/adapters/article.adapter";
+import { API_URL } from "@/lib/api-url";
 import type {
   Article,
   ArticleDetail,
@@ -22,9 +23,6 @@ import type {
  * de desarrollo (`uvicorn src.api.app:app --port 8000`). Los DTOs y el
  * adapter son el contrato compartido.
  */
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
-
 export const articlesApi = createApi({
   reducerPath: "articlesApi",
   baseQuery: fetchBaseQuery({ baseUrl: API_URL }),

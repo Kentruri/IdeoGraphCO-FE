@@ -65,6 +65,9 @@ export function ArticleGridSkeleton({
 }) {
   return (
     <div className="space-y-16">
+      <p role="status" className="sr-only">
+        Cargando noticias…
+      </p>
       {featured && <FeaturedArticleSkeleton />}
       <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: featured ? count - 1 : count }, (_, index) => (

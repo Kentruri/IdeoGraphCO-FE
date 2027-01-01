@@ -31,7 +31,7 @@ export function IdeologyAxes({ probabilities }: IdeologyAxesProps) {
             aria-label={`${leftMeta.label} ${leftPercent} % frente a ${rightMeta.label} ${rightPercent} %`}
             className="space-y-1.5"
           >
-            <div className="flex items-baseline justify-between gap-2 font-mono text-[11px] leading-4 text-muted-foreground">
+            <div className="flex items-baseline justify-between gap-2 font-mono text-2xs leading-4 text-muted-foreground">
               <span className="truncate">
                 {leftMeta.label}{" "}
                 <span className="tabular-nums text-foreground">

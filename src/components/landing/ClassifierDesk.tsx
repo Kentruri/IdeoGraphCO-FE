@@ -16,6 +16,7 @@ import {
   type DemoVerdict,
 } from "@/lib/demo-classifier";
 import { formatProbability } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import {
   CLASSIFIER_API_URL,
   toClassifyFailure,
@@ -35,6 +36,9 @@ const MAX_LENGTH = 30000;
 const TITLE_MAX_LENGTH = 300;
 // Compás de imprenta: el veredicto "se compone" antes de estamparse.
 const COMPOSE_MS = 520;
+/* 16 px en el celular: con menos, iOS acerca la página al enfocar el campo. */
+const FIELD_CLASS =
+  "mt-2 w-full border border-field bg-card font-mono text-base shadow-none outline-none transition-colors duration-150 ease-out-expo placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive md:text-sm";
 const USES_MODEL = CLASSIFIER_API_URL !== "";
 
 // Cómo leyó el texto el filtro de politicidad del BE, para completar
@@ -91,6 +95,25 @@ function fromDemo(demo: DemoVerdict): DeskVerdict {
 }
 
 /**
+ * Lo que oye un lector de pantalla: el resultado en una frase. El panel no es
+ * una región viva porque leería las ocho cifras y cada paso del contador.
+ */
+function announcement(state: DeskState): string {
+  switch (state.phase) {
+    case "composing":
+      return "Componiendo el veredicto.";
+    case "verdict":
+      return `Veredicto: ${IDEOLOGY_META[state.verdict.predicted].label}, ${formatProbability(state.verdict.confidence)} de probabilidad.`;
+    case "rejected":
+      return "El texto no parece una noticia política y no se clasificó.";
+    case "error":
+      return "Sin veredicto: el clasificador no respondió.";
+    default:
+      return "";
+  }
+}
+
+/**
  * Mesa de redacción: el corazón del producto en la portada. El usuario
  * pega un texto político y recibe el veredicto editorial (clase predicha,
  * probabilidad y distribución). Con NEXT_PUBLIC_CLASSIFIER_API_URL lo emite el
@@ -102,6 +125,8 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [state, setState] = useState<DeskState>({ phase: "idle" });
+  const [textError, setTextError] = useState<string | null>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const composingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Solo cuenta la última petición: un envío anterior que responda tarde
   // no debe pisar el veredicto del texto actual.
@@ -115,8 +140,8 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
     []
   );
 
-  const tooShort = text.trim().length > 0 && text.trim().length < MIN_LENGTH;
-  const canSubmit = text.trim().length >= MIN_LENGTH;
+  const length = text.trim().length;
+  const tooShort = length > 0 && length < MIN_LENGTH;
 
   function stampAfter(verdict: DeskVerdict, delayMs: number) {
     if (reduce || delayMs <= 0) {
@@ -131,7 +156,15 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!canSubmit) return;
+    if (length < MIN_LENGTH) {
+      setTextError(
+        length === 0
+          ? `Pegue aquí el texto de la noticia: al menos ${MIN_LENGTH} caracteres.`
+          : `El texto es muy corto: tiene ${length} caracteres y necesita al menos ${MIN_LENGTH}.`
+      );
+      textRef.current?.focus();
+      return;
+    }
     if (composingTimer.current) clearTimeout(composingTimer.current);
     const request = ++lastRequest.current;
 
@@ -170,8 +203,8 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
       aria-label="Mesa de redacción: clasifique un texto"
       className={
         standalone
-          ? "mx-auto w-full max-w-7xl scroll-mt-header px-4 pb-24 pt-12 sm:px-6"
-          : "mx-auto w-full max-w-7xl scroll-mt-header px-4 py-24 sm:px-6 md:py-32"
+          ? "mx-auto w-full max-w-7xl px-4 pb-24 pt-12 sm:px-6"
+          : "mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:py-32"
       }
     >
       <SectionOpen
@@ -197,7 +230,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
               setTitle(event.target.value.slice(0, TITLE_MAX_LENGTH))
             }
             placeholder="El titular de la noticia, si lo tiene…"
-            className="mt-2 mb-5 w-full border border-border bg-card px-4 py-3 font-mono text-sm shadow-none outline-none transition-colors duration-150 ease-out-expo placeholder:text-muted-foreground/70 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+            className={cn(FIELD_CLASS, "mb-5 px-4 py-3")}
           />
           <label
             htmlFor="texto-a-clasificar"
@@ -206,24 +239,42 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
             Original para composición
           </label>
           <textarea
+            ref={textRef}
             id="texto-a-clasificar"
             value={text}
-            onChange={(event) =>
-              setText(event.target.value.slice(0, MAX_LENGTH))
-            }
+            onChange={(event) => {
+              setText(event.target.value.slice(0, MAX_LENGTH));
+              setTextError(null);
+            }}
             rows={11}
             placeholder="Pegue aquí el texto…"
-            className="mt-2 w-full resize-y border border-border bg-card p-4 font-mono text-sm leading-6 shadow-none outline-none transition-colors duration-150 ease-out-expo placeholder:text-muted-foreground/70 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+            aria-invalid={textError ? true : undefined}
+            aria-describedby={
+              textError
+                ? "error-del-texto conteo-del-texto"
+                : "conteo-del-texto"
+            }
+            className={cn(FIELD_CLASS, "resize-y p-4 leading-6")}
           />
+          {textError && (
+            <p
+              id="error-del-texto"
+              className="mt-2 text-sm leading-6 text-destructive"
+            >
+              {textError}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <p
-              className="font-mono text-[11px] tabular-nums text-muted-foreground"
-              aria-live="polite"
+              id="conteo-del-texto"
+              className="font-mono text-2xs tabular-nums text-muted-foreground"
             >
-              {text.trim().length}/{MAX_LENGTH} caracteres
+              {length}/{MAX_LENGTH} caracteres
               {tooShort ? ` · mínimo ${MIN_LENGTH}` : ""}
+              {text.length === MAX_LENGTH ? " · máximo alcanzado" : ""}
             </p>
-            <Button type="submit" disabled={!canSubmit} className="gap-2 px-5">
+            {/* Siempre activo: si falta texto, dice qué falta y lleva al campo. */}
+            <Button type="submit" className="touch-target gap-2 px-5">
               <Stamp aria-hidden className="size-4" />
               Clasificar texto
             </Button>
@@ -231,12 +282,19 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
         </form>
 
         {/* El veredicto */}
-        <div
-          aria-live="polite"
+        <section
+          aria-labelledby="veredicto-editorial"
+          aria-busy={state.phase === "composing"}
           className="rule-double relative min-h-[22rem] bg-card px-6 pb-6 pt-5 ring-1 ring-border sm:px-7"
         >
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+          <p
+            id="veredicto-editorial"
+            className="font-mono text-2xs uppercase tracking-[0.14em] text-muted-foreground"
+          >
             Veredicto editorial
+          </p>
+          <p role="status" className="sr-only">
+            {announcement(state)}
           </p>
 
           <AnimatePresence mode="wait" initial={false}>
@@ -319,7 +377,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
                   ellas y, con otro texto, el resultado no tendría sentido.
                 </p>
                 {state.reason && (
-                  <p className="max-w-xs font-mono text-[11px] leading-5 text-muted-foreground">
+                  <p className="max-w-xs font-mono text-2xs leading-5 text-muted-foreground">
                     motivo del filtro: «{state.reason}»
                   </p>
                 )}
@@ -344,7 +402,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </section>
       </div>
     </section>
   );
@@ -406,7 +464,7 @@ function VerdictSheet({
       />
 
       {origin.kind === "demo" && origin.signals.length > 0 && (
-        <p className="mt-5 border-t border-border pt-3 font-mono text-[11px] leading-5 text-muted-foreground">
+        <p className="mt-5 border-t border-border pt-3 font-mono text-2xs leading-5 text-muted-foreground">
           señales:{" "}
           {origin.signals
             .map(
@@ -417,7 +475,7 @@ function VerdictSheet({
         </p>
       )}
 
-      <p className="mt-3 font-mono text-[10px] leading-4 text-muted-foreground">
+      <p className="mt-3 font-mono text-3xs leading-4 text-muted-foreground">
         {origin.kind === "model"
           ? `Clasificado por el modelo del trabajo de grado (${origin.modelVersion}).`
           : "Demostración con léxico ilustrativo en el navegador; no es el modelo del trabajo de grado."}

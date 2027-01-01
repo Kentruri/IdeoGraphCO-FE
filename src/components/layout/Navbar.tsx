@@ -40,8 +40,13 @@ export function Navbar() {
         {/* Menú móvil */}
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild className="lg:hidden">
-            <Button variant="ghost" size="icon" aria-label="Abrir menú">
-              <Menu className="size-5" />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Abrir menú"
+              className="touch-target"
+            >
+              <Menu aria-hidden className="size-5" />
             </Button>
           </SheetTrigger>
           {/* Curva de drawer (iOS) en lugar del ease-in-out genérico. */}
@@ -51,33 +56,32 @@ export function Navbar() {
                 {SITE_NAME}
               </SheetTitle>
             </SheetHeader>
-            <div className="flex flex-col gap-1 px-4 pb-6">
-              <SearchBar
-                className="mb-3"
-                onNavigate={() => setMobileMenuOpen(false)}
-              />
-              {NAV_LINKS.map((link) => (
-                <MobileNavLink
-                  key={link.href}
-                  href={link.href}
-                  active={pathname === link.href}
-                  onNavigate={() => setMobileMenuOpen(false)}
-                >
-                  {link.label}
-                </MobileNavLink>
-              ))}
+            <div className="flex flex-col gap-4 px-4 pb-6">
+              <SearchBar onNavigate={() => setMobileMenuOpen(false)} />
+              <nav aria-label="Secciones" className="flex flex-col gap-1">
+                {NAV_LINKS.map((link) => (
+                  <MobileNavLink
+                    key={link.href}
+                    href={link.href}
+                    active={pathname === link.href}
+                    onNavigate={() => setMobileMenuOpen(false)}
+                  >
+                    {link.label}
+                  </MobileNavLink>
+                ))}
+              </nav>
             </div>
           </SheetContent>
         </Sheet>
 
         <Link
           href="/"
-          className="flex min-w-0 items-baseline gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+          className="flex min-w-0 items-baseline gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="font-display text-2xl font-extrabold uppercase tracking-tight md:font-stretch-expanded">
             {SITE_NAME}
           </span>
-          <span className="hidden truncate font-mono text-[11px] text-muted-foreground xl:inline">
+          <span className="hidden truncate font-mono text-2xs text-muted-foreground xl:inline">
             ideología medida en noticias políticas colombianas
           </span>
         </Link>
@@ -120,7 +124,7 @@ function DesktopNavLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center border-b-2 text-sm outline-none transition-colors duration-150 ease-out-expo focus-visible:ring-2 focus-visible:ring-ring/60",
+        "flex items-center border-b-2 text-sm outline-none transition-colors duration-150 ease-out-expo focus-visible:ring-2 focus-visible:ring-ring",
         active
           ? "border-foreground font-medium text-foreground"
           : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
@@ -148,7 +152,7 @@ function MobileNavLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "border-l-2 px-3 py-2 text-sm outline-none transition-colors duration-150 ease-out-expo focus-visible:ring-2 focus-visible:ring-ring/60",
+        "touch-target flex items-center border-l-2 px-3 py-2 text-sm outline-none transition-colors duration-150 ease-out-expo focus-visible:ring-2 focus-visible:ring-ring",
         active
           ? "border-foreground font-medium text-foreground"
           : "border-border text-muted-foreground hover:border-muted-foreground hover:text-foreground"

@@ -40,7 +40,7 @@ export function Footer() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="rounded-sm text-muted-foreground outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+                  className="rounded-sm text-muted-foreground outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {link.label}
                 </Link>

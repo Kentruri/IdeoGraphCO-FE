@@ -126,7 +126,7 @@ export const liveExplanationSchema = z
   })
   .superRefine((explanation, ctx) => {
     const rated = Object.keys(explanation.support).sort().join();
-    if (rated !== [...explanation.classes].sort().join()) {
+    if (rated !== explanation.classes.toSorted().join()) {
       ctx.addIssue({
         code: "custom",
         path: ["support"],

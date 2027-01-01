@@ -34,7 +34,7 @@ function toListParams(filters: NewsFiltersValue): ArticleListParams {
     sourceCategory: filters.category === "todas" ? undefined : filters.category,
     // Ordenadas: la misma selección comparte caché sin importar el orden de clic
     ideologies:
-      filters.ideologies.length > 0 ? [...filters.ideologies].sort() : undefined,
+      filters.ideologies.length > 0 ? filters.ideologies.toSorted() : undefined,
     // Días del navegador, de su medianoche al último milisegundo
     publishedFrom: localDayBound(filters.from, "00:00:00"),
     publishedTo: localDayBound(filters.to, "23:59:59.999"),
@@ -92,8 +92,8 @@ export function NewsFeed({ standalone = false }: { standalone?: boolean }) {
       aria-label="Noticias analizadas"
       className={
         standalone
-          ? "mx-auto w-full max-w-7xl scroll-mt-header px-4 pb-24 pt-12 sm:px-6"
-          : "mx-auto w-full max-w-7xl scroll-mt-header px-4 pb-24 pt-24 sm:px-6 md:pt-32"
+          ? "mx-auto w-full max-w-7xl px-4 pb-24 pt-12 sm:px-6"
+          : "mx-auto w-full max-w-7xl px-4 pb-24 pt-24 sm:px-6 md:pt-32"
       }
     >
       <SectionOpen

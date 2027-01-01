@@ -54,22 +54,25 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
       {article && (
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_var(--spacing-aside)]">
           <article>
-            {/* Miga de pan */}
-            <nav
-              aria-label="Miga de pan"
-              className="mb-8 flex items-center gap-1 font-mono text-xs text-muted-foreground"
-            >
-              <Link
-                href="/noticias"
-                className="rounded-sm outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            <nav aria-label="Miga de pan" className="mb-8">
+              <ol
+                role="list"
+                className="flex items-center gap-1 font-mono text-xs text-muted-foreground"
               >
-                Noticias
-              </Link>
-              <ChevronRight aria-hidden className="size-3" />
-              <span aria-current="page">
-                {getSourceCategoryMeta(article.source.category)?.label ??
-                  article.source.category}
-              </span>
+                <li>
+                  <Link
+                    href="/noticias"
+                    className="rounded-sm outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    Noticias
+                  </Link>
+                </li>
+                <li className="flex items-center gap-1">
+                  <ChevronRight aria-hidden className="size-3" />
+                  {getSourceCategoryMeta(article.source.category)?.label ??
+                    article.source.category}
+                </li>
+              </ol>
             </nav>
 
             <header className="space-y-5">
@@ -164,7 +167,7 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
             <section
               id="mapa-de-calor"
               aria-labelledby="mapa-de-calor-titulo"
-              className="rule-double mt-16 scroll-mt-header pt-6"
+              className="rule-double mt-16 pt-6"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2
@@ -173,7 +176,7 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
                 >
                   Mapa de calor ideológico
                 </h2>
-                <p className="font-mono text-[11px] text-muted-foreground">
+                <p className="font-mono text-2xs text-muted-foreground">
                   modelo {article.ideology.modelVersion}
                 </p>
               </div>
@@ -309,7 +312,7 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
                 <IdeologyAxes probabilities={article.ideology.probabilities} />
               </div>
 
-              <p className="mt-7 border-t border-border pt-4 font-mono text-[11px] leading-5 text-muted-foreground">
+              <p className="mt-7 border-t border-border pt-4 font-mono text-2xs leading-5 text-muted-foreground">
                 Clasificación generada automáticamente (modelo{" "}
                 {article.ideology.modelVersion})
                 {article.sourcesCount > 1 &&

@@ -21,13 +21,15 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
   const reduce = useReducedMotion();
 
   return (
-    <motion.div
+    <motion.ul
+      // Sin viñetas, Safari deja de anunciarla como lista si no se le dice.
+      role="list"
       layout={!reduce}
       className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
     >
       <AnimatePresence mode="popLayout" initial={false}>
         {articles.map((article, index) => (
-          <motion.div
+          <motion.li
             key={article.id}
             layout={!reduce}
             initial={
@@ -55,9 +57,9 @@ export function ArticleGrid({ articles }: ArticleGridProps) {
             className="h-full"
           >
             <ArticleCard article={article} />
-          </motion.div>
+          </motion.li>
         ))}
       </AnimatePresence>
-    </motion.div>
+    </motion.ul>
   );
 }

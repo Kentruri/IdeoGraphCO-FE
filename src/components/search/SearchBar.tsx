@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
 
@@ -21,7 +21,8 @@ interface SearchBarProps {
 
 /**
  * Caja de búsqueda subrayada (voz de imprenta, no de formulario):
- * navega a /buscar?q=… al enviar. Enter y el botón de flecha envían.
+ * navega a /buscar?q=… al enviar. Enter y el botón de flecha envían, y sin
+ * JavaScript el formulario llega a la misma página.
  */
 export function SearchBar({
   initialQuery = "",
@@ -31,13 +32,17 @@ export function SearchBar({
   onNavigate,
 }: SearchBarProps) {
   const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(initialQuery);
   const hero = size === "hero";
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = query.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      inputRef.current?.focus();
+      return;
+    }
     router.push(`/buscar?q=${encodeURIComponent(trimmed)}`);
     onNavigate?.();
   }
@@ -45,6 +50,9 @@ export function SearchBar({
   return (
     <form
       role="search"
+      // En /buscar conviven dos: la del masthead y la de la página.
+      aria-label={hero ? "Búsqueda" : "Búsqueda rápida"}
+      action="/buscar"
       onSubmit={handleSubmit}
       className={cn("relative", className)}
     >
@@ -56,28 +64,38 @@ export function SearchBar({
         )}
       />
       <Input
+        ref={inputRef}
         type="search"
+        name="q"
+        enterKeyHint="search"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder={placeholder}
         aria-label="Buscar noticias"
         className={cn(
-          "rounded-none border-0 border-b border-input bg-transparent shadow-none transition-colors duration-150 ease-out-expo focus-visible:border-foreground focus-visible:ring-0 dark:bg-transparent",
+          "rounded-none border-0 border-b border-field bg-transparent shadow-none transition-[border-color,box-shadow] duration-150 ease-out-expo focus-visible:border-foreground focus-visible:shadow-[0_1px_0_0_var(--foreground)] focus-visible:ring-0 dark:bg-transparent",
           hero
             ? "h-14 pl-8 pr-12 font-display text-xl font-semibold md:h-16 md:text-2xl"
             : "pl-7 pr-9"
         )}
       />
-      {/* Affordance de envío visible; Enter sigue funcionando. */}
+      {/* Affordance de envío visible; Enter sigue funcionando. Nunca se
+          deshabilita: sin término, lleva el foco al campo. */}
       <Button
         type="submit"
         variant="ghost"
         size={hero ? "icon" : "icon-sm"}
         aria-label="Buscar"
-        disabled={!query.trim()}
-        className="absolute right-0 top-1/2 -translate-y-1/2 rounded-none"
+        className={cn(
+          "touch-target absolute right-0 top-1/2 -translate-y-1/2 rounded-none active:not-aria-[haspopup]:-translate-y-[calc(50%-1px)]",
+          !query.trim() && "text-muted-foreground"
+        )}
       >
         <ArrowRight
+          aria-hidden
           className={cn(
             "motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out-expo motion-safe:group-hover/button:translate-x-0.5",
             hero ? "size-5" : "size-4"

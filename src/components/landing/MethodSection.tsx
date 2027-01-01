@@ -43,7 +43,7 @@ export function MethodSection() {
     <section
       id="metodo"
       aria-label="Cómo se mide"
-      className="mx-auto w-full max-w-7xl scroll-mt-header px-4 py-24 sm:px-6 md:py-32"
+      className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:py-32"
     >
       <SectionOpen title="Cómo se mide" />
 
@@ -51,22 +51,23 @@ export function MethodSection() {
         <div className="lg:col-span-6">
           <dl className="space-y-12 border-l border-border pl-6 sm:pl-8">
             {STEPS.map((step, index) => (
-              <Reveal key={step.term} delay={index * 0.08}>
-                {/* Cascada escalonada solo desde sm (colapso móvil explícito). */}
-                <div
-                  className={cn(
-                    "max-w-md",
-                    index === 1 && "sm:ml-10",
-                    index === 2 && "sm:ml-20"
-                  )}
-                >
-                  <dt className="font-display text-2xl font-bold tracking-tight md:text-3xl">
-                    {step.term}
-                  </dt>
-                  <dd className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {step.body}
-                  </dd>
-                </div>
+              /* Cascada escalonada solo desde sm (colapso móvil explícito).
+                 Sin envoltorio extra: un `dl` solo admite un `div` por par. */
+              <Reveal
+                key={step.term}
+                delay={index * 0.08}
+                className={cn(
+                  "max-w-md",
+                  index === 1 && "sm:ml-10",
+                  index === 2 && "sm:ml-20"
+                )}
+              >
+                <dt className="font-display text-2xl font-bold tracking-tight md:text-3xl">
+                  {step.term}
+                </dt>
+                <dd className="mt-2 text-sm leading-6 text-muted-foreground">
+                  {step.body}
+                </dd>
               </Reveal>
             ))}
           </dl>

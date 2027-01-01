@@ -50,6 +50,12 @@ Escala display: apertura de página `text-5xl → text-7xl` (clamp por breakpoin
 sección `text-3xl → text-5xl`, titular de tile `text-lg/xl`. Emphasis con peso y
 ancho (`font-stretch`), no con cursivas ajenas ni gradientes.
 
+Letra pequeña de instrumento: `text-2xs` (11 px) y `text-3xs` (10 px), en rem
+para que crezca si alguien agranda la letra del navegador. Nunca `text-[11px]`.
+
+La serif de lectura no se precarga (`preload: false`): solo la usan la noticia y
+la ficha de una clase. `ArticleDetailSkeleton` la pide antes de que llegue el texto.
+
 ## 3. Color
 
 Neutros OKLCH con matiz cálido de papel/grafito (hue 75-85, chroma ≤ 0.014):
@@ -65,7 +71,27 @@ Neutros OKLCH con matiz cálido de papel/grafito (hue 75-85, chroma ≤ 0.014):
 
 Superficies de navegador tematizadas (firma barata que los templates omiten):
 `::selection` invertido (tinta sobre papel ↔ papel sobre tinta), `caret-color`
-de tinta, scrollbar fino con thumb de borde.
+de tinta, barra de desplazamiento con pulgar `--ring` y el ancho del sistema.
+`color-scheme` sigue a la clase `dark`, así los calendarios y controles nativos
+nunca salen en el tema contrario.
+
+**Tres líneas, tres trabajos:**
+
+| Token | Para | Contraste mínimo |
+|---|---|---|
+| `--border` | Hairlines y reglas que ordenan. No delimitan un control. | Ninguno |
+| `--field` | Borde de un campo donde se escribe o se elige. | 3:1 |
+| `--ring` | Aro de foco. Siempre a color pleno, nunca con opacidad. | 3:1 |
+
+El texto de ejemplo de un campo usa `--muted-foreground` pleno (4,5:1).
+
+**Tema:** manda el del sistema y cambia con él. Solo se guarda una elección
+cuando difiere del sistema (`src/lib/theme.ts`).
+
+**Alto contraste:** con `prefers-contrast: more` se refuerzan `--border`,
+`--field`, `--muted-foreground` y `--ring`. Con colores forzados el foco pasa a
+`outline`, lo elegido usa `Highlight` y los colores de las ocho clases se
+conservan, porque ahí el color es el dato.
 
 ## 4. Forma, composición y espaciado
 
@@ -110,6 +136,14 @@ apertura) hasta 700ms. Todo movimiento no esencial bajo `motion-safe`/
 `useReducedMotion`; el grafo y el smooth scroll (Lenis) se desactivan por
 completo con reduced motion. Solo `transform/opacity/clip-path/color`.
 
+- La entrada entre rutas es CSS (`--animate-route-in`): el contenido se ve
+  aunque el JavaScript tarde o falle. Lo que `Reveal` deja oculto se muestra con
+  el `<noscript>` de `layout.tsx`.
+- Lo que se mueve solo por más de 5 segundos lleva botón de pausa visible
+  (`VerdictDeck`).
+- El scroll suave no toma la rueda sobre un campo de texto ni con un diálogo
+  abierto (`SmoothScroll`). Una zona nueva con scroll propio se agrega ahí.
+
 ## 7. Reglas de componentes
 
 - Todo valor visual sale de token; prohibidos hex sueltos y curvas inline.
@@ -121,6 +155,18 @@ completo con reduced motion. Solo `transform/opacity/clip-path/color`.
 - Jerarquía: tiles de listado en `h2`; descripciones de clases accesibles por
   teclado (tooltip Radix o texto visible), jamás `title=`.
 - Cifras: `font-mono tabular-nums` sin excepción.
+- **Foco:** `focus-visible` con aro `ring-ring` pleno. En una tarjeta, el enlace
+  va dentro del titular y cubre el tile (`after:absolute after:inset-0`); el aro
+  lo pinta el tile con `has-[a:focus-visible]`.
+- **Dedo:** 44 px en `pointer: coarse` (utilidad `touch-target`). Los campos usan
+  16 px en móvil para que iOS no acerque la página.
+- **Formularios:** el botón de enviar no se deshabilita por un campo vacío. Al
+  enviar, el error se escribe junto al campo (`aria-invalid` +
+  `aria-describedby`) y el foco vuelve a él.
+- **Anclas:** el margen bajo el masthead está en `scroll-padding-top` de `html`.
+  No se repite con `scroll-mt-*`.
+- **Listas:** las colecciones son `ul`/`ol` con `role="list"` (Safari lo pierde
+  sin viñetas). El estado de carga se anuncia con `role="status"`.
 
 ## 8. Qué se conserva
 

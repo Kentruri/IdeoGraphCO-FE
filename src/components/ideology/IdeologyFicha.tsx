@@ -100,7 +100,7 @@ export function IdeologyFicha({
                 >
                   <div className="rule-double max-h-[85svh] overflow-y-auto bg-card px-6 pb-6 pt-4 shadow-xl ring-1 ring-border sm:px-7">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                      <p className="font-mono text-2xs uppercase tracking-[0.14em] text-muted-foreground">
                         Ficha de hemeroteca ·{" "}
                         <span className="tabular-nums">
                           {fichaNumeral(selected)}/VIII
@@ -110,7 +110,7 @@ export function IdeologyFicha({
                         <button
                           type="button"
                           aria-label="Cerrar ficha"
-                          className="grid size-8 place-items-center text-muted-foreground outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+                          className="touch-target grid size-8 place-items-center text-muted-foreground outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <X className="size-4" />
                         </button>
@@ -158,13 +158,13 @@ export function IdeologyFicha({
                             </li>
                           ))}
                         </ul>
-                        <p className="mt-1.5 font-mono text-[10px] text-muted-foreground">
+                        <p className="mt-1.5 font-mono text-3xs text-muted-foreground">
                           Redacciones ilustrativas, no citas reales.
                         </p>
 
                         {/* Posición en el espectro: eje contra su opuesta. */}
                         <div className="mt-6 border-t border-border pt-4">
-                          <div className="flex items-baseline justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+                          <div className="flex items-baseline justify-between gap-2 font-mono text-2xs text-muted-foreground">
                             <span className="font-semibold text-foreground">
                               {meta.label}
                             </span>
@@ -172,7 +172,7 @@ export function IdeologyFicha({
                             <button
                               type="button"
                               onClick={() => onSwap(opposite)}
-                              className="cursor-pointer text-muted-foreground underline decoration-dotted underline-offset-4 outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+                              className="cursor-pointer text-muted-foreground underline decoration-dotted underline-offset-4 outline-none transition-colors duration-150 ease-out-expo hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                             >
                               {IDEOLOGY_META[opposite].label}
                             </button>
