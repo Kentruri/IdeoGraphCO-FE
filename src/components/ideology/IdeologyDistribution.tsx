@@ -100,11 +100,14 @@ export function IdeologyDistribution({
                 }
               />
             ) : (
-              // Con ancho y no con escala: escalarla deformaría el contorno.
-              <div
-                className="h-full rounded-full border border-muted-foreground/70 bg-card"
-                style={{ width: `${(probability / maxProbability) * 100}%` }}
-              />
+              // En «0,0 %» no va: el contorno solo ya ocuparía 2 px.
+              probability >= 0.0005 && (
+                // Con ancho y no con escala: escalarla deformaría el contorno.
+                <div
+                  className="h-full rounded-full border border-muted-foreground/70 bg-card"
+                  style={{ width: `${(probability / maxProbability) * 100}%` }}
+                />
+              )
             )}
           </div>
           <span
