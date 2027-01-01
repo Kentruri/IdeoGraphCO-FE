@@ -45,6 +45,8 @@ const SLOW_MS = 4000;
  */
 const SLOW_NOTICE =
   "Puede tardar unos 15 segundos; con un texto largo, más de un minuto.";
+/** Del borde superior del panel al final del aviso de espera, en px. */
+const WAIT_HEIGHT = 330;
 /* 16 px en el celular: con menos, iOS acerca la página al enfocar el campo. */
 const FIELD_CLASS =
   "mt-2 w-full border border-field bg-card font-mono text-base shadow-none outline-none transition-colors duration-150 ease-out-expo placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive md:text-sm";
@@ -148,6 +150,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
   const [state, setState] = useState<DeskState>({ phase: "idle" });
   const [textError, setTextError] = useState<string | null>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const composingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const slowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Solo cuenta la última petición: un envío anterior que responda tarde
@@ -177,6 +180,21 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
     );
   }
 
+  /**
+   * En una columna el veredicto queda debajo del botón: sin esto, en un
+   * teléfono no se verían ni la espera ni el resultado. En dos columnas el
+   * panel ya está a la vista y la página no se mueve.
+   */
+  function showPanel() {
+    const panel = panelRef.current;
+    if (!panel) return;
+    // Sin mirar el alto: un veredicto anterior, más largo, aún está puesto.
+    const { top } = panel.getBoundingClientRect();
+    const visible = window.visualViewport?.height ?? window.innerHeight;
+    if (top >= 0 && top + WAIT_HEIGHT < visible) return;
+    panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (length < MIN_LENGTH) {
@@ -191,6 +209,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
     if (composingTimer.current) clearTimeout(composingTimer.current);
     if (slowTimer.current) clearTimeout(slowTimer.current);
     const request = ++lastRequest.current;
+    showPanel();
 
     if (!USES_MODEL) {
       if (!reduce) setState({ phase: "composing" });
@@ -313,6 +332,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
 
         {/* El veredicto */}
         <section
+          ref={panelRef}
           aria-labelledby="veredicto-editorial"
           aria-busy={state.phase === "composing"}
           className="rule-double relative min-h-[22rem] bg-card px-6 pb-6 pt-5 ring-1 ring-border sm:px-7"
