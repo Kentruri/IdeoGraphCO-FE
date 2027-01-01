@@ -31,6 +31,8 @@ const ERROR_COPY: Record<ExplanationStreamErrorCode, string> = {
   busy: "Ya hay una explicación en curso en el servidor. Intente de nuevo cuando termine.",
   not_political:
     "El filtro de politicidad no aceptó el texto, así que no se explica.",
+  no_frame:
+    "El modelo no le asignó una clase a este texto: no hay una que explicar.",
   classifier_unavailable:
     "El clasificador no respondió. Intente de nuevo en unos minutos.",
   explainer_unavailable:
@@ -43,6 +45,13 @@ const ERROR_COPY: Record<ExplanationStreamErrorCode, string> = {
   disabled: "La explicación en vivo no está activa en este servidor.",
   network: "No se pudo conectar con el servidor.",
 };
+
+/** Volver a pedirla con el mismo texto daría lo mismo. */
+const FINAL_ERRORS = new Set<ExplanationStreamErrorCode>([
+  "disabled",
+  "not_political",
+  "no_frame",
+]);
 
 function useElapsedSeconds(startedAt: number | null): number {
   const [now, setNow] = useState(() => Date.now());
@@ -214,7 +223,7 @@ export function LiveExplanation({
               motivo: {state.error.reason}
             </p>
           )}
-          {state.error.code !== "disabled" && state.error.code !== "not_political" && (
+          {!FINAL_ERRORS.has(state.error.code) && (
             <Button type="button" variant="outline" size="sm" onClick={() => start(request)}>
               Intentar de nuevo
             </Button>
