@@ -26,6 +26,7 @@ import {
 import type { ArticleIdeology, NotPoliticalCategory } from "@/types/article";
 import {
   IDEOLOGY_META,
+  NO_FRAME,
   type IdeologyClass,
   type IdeologyDistribution as Distribution,
 } from "@/types/ideology";
@@ -53,6 +54,8 @@ interface DeskVerdict {
   predicted: IdeologyClass;
   confidence: number;
   distribution: Distribution;
+  /** Novena salida; null con un modelo de ocho o con el léxico del navegador. */
+  noFrame: ArticleIdeology["noFrame"];
   /** Quién lo emitió: el modelo servido por el BE o el léxico del navegador. */
   origin:
     | {
@@ -81,6 +84,7 @@ function fromModel(
     predicted: ideology.predicted,
     confidence: ideology.confidence,
     distribution: ideology.probabilities,
+    noFrame: ideology.noFrame,
     origin: { kind: "model", modelVersion: ideology.modelVersion, request },
   };
 }
@@ -90,6 +94,7 @@ function fromDemo(demo: DemoVerdict): DeskVerdict {
     predicted: demo.predicted,
     confidence: demo.confidence,
     distribution: demo.distribution,
+    noFrame: null,
     origin: { kind: "demo", signals: demo.signals, hasSignals: demo.hasSignals },
   };
 }
@@ -102,8 +107,13 @@ function announcement(state: DeskState): string {
   switch (state.phase) {
     case "composing":
       return "Componiendo el veredicto.";
-    case "verdict":
-      return `Veredicto: ${IDEOLOGY_META[state.verdict.predicted].label}, ${formatProbability(state.verdict.confidence)} de probabilidad.`;
+    case "verdict": {
+      const { predicted, confidence, noFrame } = state.verdict;
+      const label = noFrame?.predicted
+        ? NO_FRAME.title
+        : IDEOLOGY_META[predicted].label;
+      return `Veredicto: ${label}, ${formatProbability(confidence)} de probabilidad.`;
+    }
     case "rejected":
       return "El texto no parece una noticia política y no se clasificó.";
     case "error":
@@ -210,7 +220,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
       <SectionOpen
         as={standalone ? "h1" : "h2"}
         title="Mesa de redacción"
-        lede="Pegue una noticia política colombiana (una nota, un análisis o una columna) y el clasificador repartirá su encuadre entre las ocho clases."
+        lede="Pegue una noticia política colombiana (una nota, un análisis o una columna) y el clasificador repartirá su encuadre entre las ocho clases, o dirá que no lo tiene."
       />
 
       <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-8">
@@ -417,6 +427,7 @@ function VerdictSheet({
 }) {
   const meta = IDEOLOGY_META[verdict.predicted];
   const { origin } = verdict;
+  const noFrame = verdict.noFrame?.predicted ?? false;
   // La explicación en vivo solo existe donde el BE la tiene activa.
   const { data: health } = useGetHealthQuery(undefined, {
     skip: origin.kind !== "model",
@@ -432,7 +443,7 @@ function VerdictSheet({
     >
       {/* Titular del veredicto: se imprime de izquierda a derecha. */}
       <h3 className="font-display text-3xl font-extrabold tracking-tight motion-safe:animate-ink-print md:text-4xl">
-        {meta.label}
+        {noFrame ? NO_FRAME.title : meta.label}
       </h3>
 
       <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -450,10 +461,17 @@ function VerdictSheet({
         </p>
       </div>
 
+      {noFrame && (
+        <p className="mt-3 max-w-prose text-sm leading-6 text-muted-foreground">
+          {NO_FRAME.description}
+        </p>
+      )}
+
       <IdeologyHeatmap
         className="my-6 border-y border-border py-6"
         probabilities={verdict.distribution}
         focus={verdict.predicted}
+        noFrame={verdict.noFrame}
         label="Mapa de calor del veredicto por clase"
         showDescription={false}
       />
@@ -461,6 +479,7 @@ function VerdictSheet({
       <IdeologyDistribution
         probabilities={verdict.distribution}
         predicted={verdict.predicted}
+        noFrame={verdict.noFrame}
       />
 
       {origin.kind === "demo" && origin.signals.length > 0 && (
@@ -481,7 +500,7 @@ function VerdictSheet({
           : "Demostración con léxico ilustrativo en el navegador; no es el modelo del trabajo de grado."}
       </p>
 
-      {origin.kind === "model" && health?.desk_explanations && (
+      {origin.kind === "model" && !noFrame && health?.desk_explanations && (
         <LiveExplanation
           className="mt-6"
           request={origin.request}

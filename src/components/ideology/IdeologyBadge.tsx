@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { formatConfidence } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { IDEOLOGY_META, type IdeologyClass } from "@/types/ideology";
+import { IDEOLOGY_META, NO_FRAME, type IdeologyClass } from "@/types/ideology";
 
 const ideologyBadgeVariants = cva(
   "inline-flex items-center rounded-full border bg-background font-medium text-foreground",
@@ -29,7 +29,9 @@ const ideologyDotVariants = cva("shrink-0 rounded-full", {
 
 interface IdeologyBadgeProps extends VariantProps<typeof ideologyBadgeVariants> {
   ideologyClass: IdeologyClass;
-  /** Probabilidad de la clase predicha, en [0, 1]. */
+  /** El modelo no encontró encuadre: en lugar de la clase, «Sin encuadre» con el punto vacío. */
+  noFrame?: boolean;
+  /** Probabilidad de lo predicho, en [0, 1]. */
   confidence?: number;
   className?: string;
 }
@@ -43,6 +45,7 @@ interface IdeologyBadgeProps extends VariantProps<typeof ideologyBadgeVariants> 
  */
 export function IdeologyBadge({
   ideologyClass,
+  noFrame = false,
   confidence,
   size,
   className,
@@ -53,10 +56,13 @@ export function IdeologyBadge({
     <span className={cn(ideologyBadgeVariants({ size }), className)}>
       <span
         aria-hidden
-        className={ideologyDotVariants({ size })}
-        style={{ backgroundColor: meta.cssVar }}
+        className={cn(
+          ideologyDotVariants({ size }),
+          noFrame && "border-[1.5px] border-muted-foreground"
+        )}
+        style={noFrame ? undefined : { backgroundColor: meta.cssVar }}
       />
-      {meta.label}
+      {noFrame ? NO_FRAME.label : meta.label}
       {confidence !== undefined && (
         <span className="font-mono text-[0.9em] tabular-nums text-muted-foreground">
           {formatConfidence(confidence)}

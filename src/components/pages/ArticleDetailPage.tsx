@@ -22,7 +22,7 @@ import { endAtLastSentence, formatDate, formatProbability } from "@/lib/format";
 import { getSourceCategoryMeta } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useGetArticleBySlugQuery } from "@/store/services/articles.api";
-import { IDEOLOGY_META } from "@/types/ideology";
+import { IDEOLOGY_META, NO_FRAME } from "@/types/ideology";
 
 /** Capitular editorial del primer párrafo de la lectura. */
 const DROP_CAP =
@@ -44,6 +44,7 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
 
   /** El representativo: primera fuente en reportar (el adapter las ordena). */
   const lead = article?.sources[0];
+  const noFrame = article?.ideology.noFrame?.predicted ?? false;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
@@ -184,11 +185,14 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
                 Cada punta es una de las 8 clases, frente a su opuesta. Su
                 largo y su color crecen con la probabilidad que el modelo le da
                 a la noticia original de {lead?.name ?? article.source.name}.
+                {noFrame &&
+                  " Como el modelo la lee sin encuadre ideológico, la estrella crece poco."}
               </p>
               <IdeologyHeatmap
                 className="mt-5"
                 probabilities={article.ideology.probabilities}
                 focus={article.ideology.predicted}
+                noFrame={article.ideology.noFrame}
                 label="Clases del mapa de calor"
               />
             </section>
@@ -262,23 +266,26 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
               <div className="mt-6 space-y-2">
                 <IdeologyBadge
                   ideologyClass={article.ideology.predicted}
+                  noFrame={noFrame}
                   size="md"
                 />
                 <p className="text-sm leading-6 text-muted-foreground">
-                  {IDEOLOGY_META[article.ideology.predicted].description}
+                  {noFrame
+                    ? NO_FRAME.description
+                    : IDEOLOGY_META[article.ideology.predicted].description}
                 </p>
               </div>
 
               {/* Explicación redactada por IA desde el texto y el codebook,
                   con su rótulo: no es el razonamiento del clasificador. */}
-              {article.explanation && (
+              {article.explanation && !noFrame && (
                 <IdeologyExplanation
                   explanation={article.explanation}
                   className="mt-5"
                 />
               )}
 
-              <div className="mt-6 flex items-baseline gap-3 border-t border-border pt-5">
+              <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-border pt-5">
                 {/* Es la probabilidad (softmax) que el modelo asigna a la clase
                     predicha, sin calibrar: no se presenta como «confianza»
                     ni como probabilidad de acierto. Con un decimal, igual que
@@ -289,28 +296,36 @@ export function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
                     format={formatProbability}
                   />
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="min-w-24 flex-1 text-sm text-muted-foreground">
                   de probabilidad según el modelo
                 </p>
               </div>
 
               <IdeologyStrip
                 probabilities={article.ideology.probabilities}
+                noFrame={article.ideology.noFrame?.probability}
                 className="my-6 h-2"
               />
 
               <IdeologyDistribution
                 probabilities={article.ideology.probabilities}
                 predicted={article.ideology.predicted}
+                noFrame={article.ideology.noFrame}
               />
 
-              <div className="mt-7 border-t border-border pt-5">
-                <h3 className="text-sm font-semibold">Tensiones</h3>
-                <p className="mb-4 mt-1 text-xs leading-5 text-muted-foreground">
-                  Peso relativo dentro de cada par de clases opuestas.
-                </p>
-                <IdeologyAxes probabilities={article.ideology.probabilities} />
-              </div>
+              {/* Sin encuadre no hay tensión que mostrar: el peso dentro de
+                  cada par saldría de probabilidades casi nulas. */}
+              {!noFrame && (
+                <div className="mt-7 border-t border-border pt-5">
+                  <h3 className="text-sm font-semibold">Tensiones</h3>
+                  <p className="mb-4 mt-1 text-xs leading-5 text-muted-foreground">
+                    Peso relativo dentro de cada par de clases opuestas.
+                  </p>
+                  <IdeologyAxes
+                    probabilities={article.ideology.probabilities}
+                  />
+                </div>
+              )}
 
               <p className="mt-7 border-t border-border pt-4 font-mono text-2xs leading-5 text-muted-foreground">
                 Clasificación generada automáticamente (modelo{" "}

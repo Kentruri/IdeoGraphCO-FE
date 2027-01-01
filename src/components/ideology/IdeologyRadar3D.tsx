@@ -40,15 +40,16 @@ import {
   HEAT_STOPS,
   HEATMAP_AXES,
   ISO_LEVELS,
+  NO_AXIS,
   heatLevel,
 } from "@/lib/heatmap";
 import type { IdeologyDistribution } from "@/types/ideology";
 
 export interface Radar3DProps {
   probabilities: IdeologyDistribution;
-  /** Eje que se lee ahora (puntero o foco). */
+  /** Eje que se lee ahora (puntero o foco), o NO_AXIS. */
   active: number;
-  /** Eje fijado (se resalta; la cámara no se mueve sola). */
+  /** Eje fijado (se resalta; la cámara no se mueve sola), o NO_AXIS. */
   focus: number;
   onPreview: (index: number | null) => void;
   onChoose: (index: number) => void;
@@ -573,6 +574,11 @@ export default function IdeologyRadar3D({
 
     const refreshActive = () => {
       const index = activeRef.current;
+      activeAxis.visible = tip.visible = index !== NO_AXIS;
+      if (index === NO_AXIS) {
+        invalidate();
+        return;
+      }
       const angle = axisAngle(index);
       const length = outline(angle, levels);
       const points = activeAxis.geometry.getAttribute("position") as BufferAttribute;

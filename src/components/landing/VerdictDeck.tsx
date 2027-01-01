@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatPublishedAt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useGetArticlesQuery } from "@/store/services/articles.api";
+import type { Article, ArticleIdeology } from "@/types/article";
 import type { IdeologyClass, IdeologyDistribution } from "@/types/ideology";
 
 interface DeckCard {
@@ -23,6 +24,7 @@ interface DeckCard {
   readingMinutes?: number;
   predicted: IdeologyClass;
   distribution: IdeologyDistribution;
+  noFrame?: ArticleIdeology["noFrame"];
   /** Slug real del corpus; sin él, la tarjeta no ofrece lectura. */
   slug?: string;
 }
@@ -79,6 +81,25 @@ const FALLBACK_CARDS: DeckCard[] = [
   },
 ];
 
+const DECK_SIZE = 4;
+const MAX_NO_FRAME = 1;
+
+/**
+ * Las más recientes, con a lo sumo una sin encuadre: la pila enseña cómo se
+ * reparte el encuadre. Las demás sin encuadre solo entran si faltan noticias.
+ */
+function pickRecent(items: Article[]): Article[] {
+  const surplus = new Set(
+    items
+      .filter((article) => article.ideology.noFrame?.predicted)
+      .slice(MAX_NO_FRAME)
+  );
+  return [...items.filter((article) => !surplus.has(article)), ...surplus].slice(
+    0,
+    DECK_SIZE
+  );
+}
+
 /** Pose de cada puesto de la pila (profundidad real con translateZ). */
 const SLOT_POSE = [
   { y: 0, z: 0, rotateZ: 0, scale: 1 },
@@ -104,9 +125,10 @@ export function VerdictDeck({ className }: { className?: string }) {
   const reduce = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { data, isError } = useGetArticlesQuery({ page: 1, pageSize: 4 });
+  // La primera página del listado: comparte su caché con /noticias.
+  const { data, isError } = useGetArticlesQuery({ page: 1, pageSize: 9 });
   const cards: DeckCard[] | null = data
-    ? data.items.slice(0, 4).map((article) => ({
+    ? pickRecent(data.items).map((article) => ({
         headline: article.title,
         subtitle: article.subtitle ?? undefined,
         source: article.source.name,
@@ -114,6 +136,7 @@ export function VerdictDeck({ className }: { className?: string }) {
         readingMinutes: article.readingTimeMinutes,
         predicted: article.ideology.predicted,
         distribution: article.ideology.probabilities,
+        noFrame: article.ideology.noFrame,
         slug: article.slug,
       }))
     : isError
@@ -370,7 +393,11 @@ export function VerdictDeck({ className }: { className?: string }) {
 function DeckCardBody({ card, front }: { card: DeckCard; front: boolean }) {
   return (
     <div className="flex flex-col gap-2.5 p-5">
-      <IdeologyStrip probabilities={card.distribution} className="h-1" />
+      <IdeologyStrip
+        probabilities={card.distribution}
+        noFrame={card.noFrame?.probability}
+        className="h-1"
+      />
       <p className="flex items-baseline justify-between gap-2 pt-1 font-mono text-2xs text-muted-foreground">
         <span className="truncate">
           {card.source} · {card.when}
@@ -392,7 +419,12 @@ function DeckCardBody({ card, front }: { card: DeckCard; front: boolean }) {
       <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
         <IdeologyBadge
           ideologyClass={card.predicted}
-          confidence={card.distribution[card.predicted]}
+          noFrame={card.noFrame?.predicted}
+          confidence={
+            card.noFrame?.predicted
+              ? card.noFrame.probability
+              : card.distribution[card.predicted]
+          }
           className="bg-card"
         />
         {card.slug && (

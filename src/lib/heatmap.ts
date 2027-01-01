@@ -18,6 +18,8 @@ export const HEATMAP_AXES: readonly IdeologyClass[] = [
 ];
 
 export const AXIS_COUNT = HEATMAP_AXES.length;
+/** Ningún eje elegido: así abre el mapa de un texto sin encuadre. */
+export const NO_AXIS = -1;
 /** Ángulo entre ejes consecutivos (radianes). */
 export const AXIS_STEP = (2 * Math.PI) / AXIS_COUNT;
 

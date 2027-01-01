@@ -57,10 +57,12 @@ export function SourceItem({
           <div className="flex flex-wrap items-center gap-3">
             <IdeologyBadge
               ideologyClass={source.ideology.predicted}
+              noFrame={source.ideology.noFrame?.predicted}
               confidence={source.ideology.confidence}
             />
             <IdeologyStrip
               probabilities={source.ideology.probabilities}
+              noFrame={source.ideology.noFrame?.probability}
               className="w-40"
             />
           </div>

@@ -17,12 +17,14 @@ import {
   HEATMAP_AXES,
   heatLevel,
   ISO_LEVELS,
+  NO_AXIS,
 } from "@/lib/heatmap";
 import { cn } from "@/lib/utils";
 import type { IdeologyDistribution } from "@/types/ideology";
 
 interface RadialProps {
   probabilities: IdeologyDistribution;
+  /** Eje que se lee ahora, o NO_AXIS. */
   active: number;
   onPreview: (index: number | null) => void;
   onChoose: (index: number) => void;
@@ -142,9 +144,11 @@ export function IdeologyRadial({
 
   const blobD = useTransform(progress, (t) => blobPath(radiiAt(t)));
   const dotsD = useTransform(progress, (t) => dotsPath(radiiAt(t), 1.9));
-  const activeRadius = useTransform(progress, (t) => radiiAt(t)[active]);
-  const activeX = useTransform(progress, (t) => point(radiiAt(t)[active], active * AXIS_STEP)[0]);
-  const activeY = useTransform(progress, (t) => point(radiiAt(t)[active], active * AXIS_STEP)[1]);
+  const hasActive = active !== NO_AXIS;
+  const activeRadiusAt = (t: number) => (hasActive ? radiiAt(t)[active] : 0);
+  const activeRadius = useTransform(progress, activeRadiusAt);
+  const activeX = useTransform(progress, (t) => point(activeRadiusAt(t), active * AXIS_STEP)[0]);
+  const activeY = useTransform(progress, (t) => point(activeRadiusAt(t), active * AXIS_STEP)[1]);
 
   const svgRef = useRef<SVGSVGElement>(null);
   const indexFromPointer = (event: MouseEvent<SVGSVGElement>) => {
@@ -184,7 +188,9 @@ export function IdeologyRadial({
             </clipPath>
           </defs>
 
-          <path d={wedgePath(active)} className="fill-foreground/[0.045]" />
+          {hasActive && (
+            <path d={wedgePath(active)} className="fill-foreground/[0.045]" />
+          )}
           {RINGS.map((ring) => (
             <circle
               key={ring}
@@ -237,31 +243,37 @@ export function IdeologyRadial({
             className="stroke-foreground/70"
           />
 
-          <line
-            x1="0"
-            y1="0"
-            x2={fmt(point(R, active * AXIS_STEP)[0])}
-            y2={fmt(point(R, active * AXIS_STEP)[1])}
-            vectorEffect="non-scaling-stroke"
-            className="stroke-foreground/60"
-          />
-          <motion.circle
-            r={activeRadius}
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-            strokeDasharray="1 3"
-            strokeLinecap="round"
-            className="stroke-foreground/55"
-          />
+          {hasActive && (
+            <>
+              <line
+                x1="0"
+                y1="0"
+                x2={fmt(point(R, active * AXIS_STEP)[0])}
+                y2={fmt(point(R, active * AXIS_STEP)[1])}
+                vectorEffect="non-scaling-stroke"
+                className="stroke-foreground/60"
+              />
+              <motion.circle
+                r={activeRadius}
+                fill="none"
+                vectorEffect="non-scaling-stroke"
+                strokeDasharray="1 3"
+                strokeLinecap="round"
+                className="stroke-foreground/55"
+              />
+            </>
+          )}
           <motion.path d={dotsD} className="fill-foreground" />
-          <motion.circle
-            cx={activeX}
-            cy={activeY}
-            r={4.2}
-            strokeWidth={2}
-            vectorEffect="non-scaling-stroke"
-            className="fill-foreground stroke-[var(--heatmap-surface)]"
-          />
+          {hasActive && (
+            <motion.circle
+              cx={activeX}
+              cy={activeY}
+              r={4.2}
+              strokeWidth={2}
+              vectorEffect="non-scaling-stroke"
+              className="fill-foreground stroke-[var(--heatmap-surface)]"
+            />
+          )}
           <circle r={1.6} className="fill-foreground/70" />
         </svg>
 
