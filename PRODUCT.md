@@ -24,12 +24,16 @@ predicha** y la **distribución de probabilidad softmax sobre 8 clases**.
 - **8 clases ideológicas** en **4 pares opuestos** (ejes teóricos del anteproyecto):
   populismo↔institucionalismo, personalismo↔doctrinarismo,
   soberanismo↔globalismo, conservadurismo↔progresismo.
+- **«Sin encuadre» no es una clase**: es la novena salida del clasificador, para
+  los textos políticos que no se organizan desde ninguna de las ocho. No entra en
+  los pares, el mapa de calor ni la paleta; se muestra sin color, solo el contorno.
 - La **paleta categórica de 8 colores** está validada (CVD + contraste) en ambos
   temas y su orden de despliegue (`IDEOLOGY_DISPLAY_ORDER`) no se reordena.
 - Regla de accesibilidad heredada: **el color nunca identifica solo**; siempre
   acompaña una etiqueta de texto.
-- La distribución **suma 1** y describe el encuadre dominante del texto, **no la
-  veracidad** de los hechos. La interfaz nunca debe insinuar juicio de verdad.
+- La distribución **suma 1** (con «sin encuadre» incluido) y describe el encuadre
+  dominante del texto, **no la veracidad** de los hechos. La interfaz nunca debe
+  insinuar juicio de verdad.
 - **Neutralidad**: el producto no puede favorecer visualmente ninguna clase;
   por eso el cromo no adopta ningún color de acento de marca.
 - Las noticias vienen de **IdeoGraphCO-BE** (contrato v2): publicaciones reales

@@ -3,8 +3,16 @@ import { IdeologyBadge } from "@/components/ideology/IdeologyBadge";
 import { IdeologyStrip } from "@/components/ideology/IdeologyStrip";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { ArticleSource, SynthesizedArticle } from "@/types/article";
-import { IDEOLOGY_META, type IdeologyClass } from "@/types/ideology";
+import type {
+  ArticleIdeology,
+  ArticleSource,
+  SynthesizedArticle,
+} from "@/types/article";
+import { IDEOLOGY_META, NO_FRAME, type Prediction } from "@/types/ideology";
+
+function predictionOf(ideology: ArticleIdeology): Prediction {
+  return ideology.noFrame?.predicted ? NO_FRAME.key : ideology.predicted;
+}
 
 /** Capitular editorial, la misma de la lectura principal. */
 const DROP_CAP =
@@ -16,19 +24,23 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
 }
 
-/** Clase más repetida entre las fuentes clasificadas. */
-function predominantClass(sources: ArticleSource[]) {
-  const counts = new Map<IdeologyClass, number>();
+/** Predicción más repetida entre las fuentes clasificadas, y si hay empate. */
+function predominantPrediction(sources: ArticleSource[]) {
+  const counts = new Map<Prediction, number>();
   for (const source of sources) {
     if (!source.ideology) continue;
-    const label = source.ideology.predicted;
+    const label = predictionOf(source.ideology);
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
-  let best: { label: IdeologyClass; count: number } | null = null;
-  for (const [label, count] of counts) {
-    if (!best || count > best.count) best = { label, count };
-  }
-  return best ? { ...best, total: [...counts.values()].reduce((a, b) => a + b, 0) } : null;
+  const [first, second] = [...counts].sort((a, b) => b[1] - a[1]);
+  if (!first) return null;
+  const [label, count] = first;
+  return {
+    label,
+    count,
+    total: [...counts.values()].reduce((a, b) => a + b, 0),
+    tied: second?.[1] === count,
+  };
 }
 
 interface TriangulatedStoryProps {
@@ -48,7 +60,7 @@ interface TriangulatedStoryProps {
 export function TriangulatedStory({ synthesized, sources }: TriangulatedStoryProps) {
   const lead = sources[0];
   const names = joinNames(sources.map((source) => source.name));
-  const predominant = predominantClass(sources);
+  const predominant = predominantPrediction(sources);
   const reading = synthesized.ideology;
 
   return (
@@ -138,22 +150,35 @@ export function TriangulatedStory({ synthesized, sources }: TriangulatedStoryPro
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <IdeologyBadge
                 ideologyClass={reading.predicted}
+                noFrame={reading.noFrame?.predicted}
                 confidence={reading.confidence}
               />
               <IdeologyStrip
                 probabilities={reading.probabilities}
+                noFrame={reading.noFrame?.probability}
                 className="w-40"
               />
             </div>
             {predominant && (
               <p className="mt-3 max-w-prose text-sm leading-6 text-muted-foreground">
-                {reading.predicted === predominant.label ? "Coincide" : "Difiere"}{" "}
-                con la clase predominante entre las fuentes (
-                {IDEOLOGY_META[predominant.label].label},{" "}
-                <span className="tabular-nums">
-                  {predominant.count} de {predominant.total}
-                </span>
-                ). La distribución describe el encuadre del texto, no la
+                {predominant.tied ? (
+                  "Ninguna lectura predomina entre las fuentes"
+                ) : (
+                  <>
+                    {predictionOf(reading) === predominant.label
+                      ? "Coincide"
+                      : "Difiere"}{" "}
+                    {predominant.label === NO_FRAME.key
+                      ? `con la lectura predominante entre las fuentes (${NO_FRAME.label}`
+                      : `con la clase predominante entre las fuentes (${IDEOLOGY_META[predominant.label].label}`}
+                    ,{" "}
+                    <span className="tabular-nums">
+                      {predominant.count} de {predominant.total}
+                    </span>
+                    )
+                  </>
+                )}
+                . La distribución describe el encuadre del texto, no la
                 veracidad de los hechos.
               </p>
             )}

@@ -22,7 +22,8 @@ export function Hero() {
           </h1>
           <p className="max-w-xl text-lg leading-8 text-pretty text-muted-foreground motion-safe:animate-fade-up motion-safe:[animation-delay:120ms]">
             Un clasificador multiclase lee cada texto político y reparte su
-            encuadre entre ocho clases en tensión.
+            encuadre entre ocho clases en tensión. Si no encuentra un encuadre,
+            también lo dice.
           </p>
           <div className="flex flex-wrap items-center gap-3 motion-safe:animate-fade-up motion-safe:[animation-delay:220ms]">
             <Button asChild size="lg" className="px-5">

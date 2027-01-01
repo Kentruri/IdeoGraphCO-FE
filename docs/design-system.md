@@ -35,7 +35,8 @@ El producto **no tiene color de acento de marca**: cualquier tono elegido
 coincidiría con una de las 8 clases y sesgaría la lectura de neutralidad. El
 cromo es tinta y papel; **la única tinta expresiva es la paleta categórica de
 8 clases**, que aparece como materia (grafo del hero), como medición (cintas y
-barras) y como identidad (badges con punto + etiqueta).
+barras) y como identidad (badges con punto + etiqueta). «Sin encuadre» no es una
+clase y va sin tinta: su punto, su tramo y su barra llevan solo el contorno.
 
 ## 2. Tipografía
 

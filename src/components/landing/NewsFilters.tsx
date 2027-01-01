@@ -9,11 +9,15 @@ import type { SourceCategory } from "@/types/article";
 import {
   IDEOLOGY_META,
   IDEOLOGY_DISPLAY_ORDER,
-  type IdeologyClass,
+  NO_FRAME,
+  type Prediction,
 } from "@/types/ideology";
 
+/** Los sellos: las ocho clases y «sin encuadre», que va sin tinta. */
+const STAMPS: readonly Prediction[] = [...IDEOLOGY_DISPLAY_ORDER, NO_FRAME.key];
+
 export interface NewsFiltersValue {
-  ideologies: IdeologyClass[];
+  ideologies: Prediction[];
   category: SourceCategory | "todas";
   from: string;
   to: string;
@@ -50,13 +54,13 @@ export function hasActiveFilters(value: NewsFiltersValue): boolean {
  * de fechas con la línea de cierre de edición.
  */
 export function NewsFilters({ value, onChange }: NewsFiltersProps) {
-  const toggleIdeology = (ideologyClass: IdeologyClass) => {
-    const active = value.ideologies.includes(ideologyClass);
+  const toggleIdeology = (prediction: Prediction) => {
+    const active = value.ideologies.includes(prediction);
     onChange({
       ...value,
       ideologies: active
-        ? value.ideologies.filter((entry) => entry !== ideologyClass)
-        : [...value.ideologies, ideologyClass],
+        ? value.ideologies.filter((entry) => entry !== prediction)
+        : [...value.ideologies, prediction],
     });
   };
 
@@ -79,15 +83,16 @@ export function NewsFilters({ value, onChange }: NewsFiltersProps) {
           aria-labelledby="filtro-ideologia"
           className="flex flex-wrap gap-1.5"
         >
-          {IDEOLOGY_DISPLAY_ORDER.map((ideologyClass) => {
-            const meta = IDEOLOGY_META[ideologyClass];
-            const pressed = value.ideologies.includes(ideologyClass);
+          {STAMPS.map((prediction) => {
+            const meta =
+              prediction === NO_FRAME.key ? null : IDEOLOGY_META[prediction];
+            const pressed = value.ideologies.includes(prediction);
             return (
               <button
-                key={ideologyClass}
+                key={prediction}
                 type="button"
                 aria-pressed={pressed}
-                onClick={() => toggleIdeology(ideologyClass)}
+                onClick={() => toggleIdeology(prediction)}
                 className={cn(
                   "touch-target flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs outline-none pointer-coarse:px-3.5 pointer-coarse:text-sm transition-[color,background-color,border-color,transform,box-shadow] duration-150 ease-out-expo focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px",
                   pressed
@@ -97,10 +102,13 @@ export function NewsFilters({ value, onChange }: NewsFiltersProps) {
               >
                 <span
                   aria-hidden
-                  className="size-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: meta.cssVar }}
+                  className={cn(
+                    "size-2 shrink-0 rounded-full",
+                    !meta && "border-[1.5px] border-muted-foreground"
+                  )}
+                  style={meta ? { backgroundColor: meta.cssVar } : undefined}
                 />
-                {meta.label}
+                {meta?.label ?? NO_FRAME.label}
               </button>
             );
           })}

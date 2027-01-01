@@ -86,10 +86,11 @@ La búsqueda (`/buscar`) usa el `q` del backend (título, subtítulo y medio,
 sin tildes ni mayúsculas). En `/noticias`, los filtros y la paginación los
 resuelve el backend: cada cambio de filtro o de página es una petición a
 `GET /stories` con `page`, `page_size=9`, `source_category`, `ideology` (una
-clave por cada sello marcado) y `published_from`/`published_to`. El contador
-y las páginas salen de `totalItems`/`totalPages`, así que recorren todo el
-corpus. El rango de fechas usa días del navegador: el FE envía en UTC el
-instante de las 00:00 del «desde» y el de las 23:59:59,999 del «hasta».
+clave por cada sello marcado: una de las ocho clases o `sin_encuadre`) y
+`published_from`/`published_to`. El contador y las páginas salen de
+`totalItems`/`totalPages`, así que recorren todo el corpus. El rango de fechas
+usa días del navegador: el FE envía en UTC el instante de las 00:00 del «desde»
+y el de las 23:59:59,999 del «hasta».
 Con filtros activos, el contador dice «N de M noticias»; M es el total de la
 página 1 sin filtros, la misma consulta (y la misma caché) de la vista sin
 filtros.
@@ -167,6 +168,18 @@ reales del tema); el orden de los segmentos en las franjas apiladas
 (`IDEOLOGY_DISPLAY_ORDER`) hace parte de esa validación — **no reordenar sin
 re-validar**. La identidad de una clase nunca depende solo del color: siempre
 va acompañada de su etiqueta de texto.
+
+### «Sin encuadre», la novena salida
+
+El clasificador final tiene una novena salida para los textos políticos que no
+se organizan desde ninguna de las ocho clases. El BE la manda aparte
+(`classification.sin_encuadre`) y las ocho repartidas entre sí;
+`adaptClassification` las deja en la misma escala, y las nueve suman 100 %.
+
+Cuando es la más probable, la interfaz no muestra una clase: el sello dice «Sin
+encuadre», el mapa de calor abre sin elegir un eje y el detalle omite las
+tensiones y la explicación. No lleva color, porque no es una clase. Con un
+modelo de ocho salidas el campo llega en `null` y nada cambia.
 
 ## Decisiones de arquitectura
 

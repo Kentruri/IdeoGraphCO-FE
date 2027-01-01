@@ -1,4 +1,9 @@
-import type { IdeologyClass, IdeologyDistribution } from "@/types/ideology";
+import type {
+  IdeologyClass,
+  IdeologyDistribution,
+  NoFrame,
+  Prediction,
+} from "@/types/ideology";
 
 /** Categorías de fuente del corpus (ver `src/scraper/sources.py` en IdeoGraphCO). */
 export const SOURCE_CATEGORIES = [
@@ -30,6 +35,8 @@ export interface ClassificationDTO {
   /** Distribución softmax sobre las 8 clases; suma 1. */
   probabilities: IdeologyDistribution;
   model_version: string;
+  /** null con un modelo de ocho salidas; ausente en un BE anterior al campo. */
+  sin_encuadre?: NoFrame | null;
 }
 
 /** Cuerpo de `POST /api/v1/classify` (mesa de redacción; el BE no lo guarda). */
@@ -205,10 +212,14 @@ export type PaginatedStoriesDTO = PaginatedDTO<StoryListItemDTO>;
  * ---------------------------------------------------------------------- */
 
 export interface ArticleIdeology {
+  /** La más probable de las ocho; con `noFrame.predicted`, el modelo no asigna ninguna. */
   predicted: IdeologyClass;
+  /** Suman 1 junto con `noFrame.probability`. */
   probabilities: IdeologyDistribution;
-  /** Probabilidad de la clase predicha, en [0, 1]. */
+  /** Probabilidad de lo predicho, la clase o «sin encuadre», en [0, 1]. */
   confidence: number;
+  /** null con un modelo de ocho salidas. */
+  noFrame: NoFrame | null;
   modelVersion: string;
 }
 
@@ -304,8 +315,8 @@ export interface ArticleListParams {
   /** 1 a 50 (MAX_PAGE_SIZE del BE). */
   pageSize?: number;
   sourceCategory?: SourceCategory;
-  /** Clase predicha del representativo; basta con que coincida una. */
-  ideologies?: IdeologyClass[];
+  /** Lo que el modelo predijo para el representativo; basta con que coincida una. */
+  ideologies?: Prediction[];
   /**
    * Límites inclusivos sobre `published_at`: un instante ISO 8601
    * (`2026-07-01T05:00:00.000Z`) o una fecha `YYYY-MM-DD`, que el BE toma

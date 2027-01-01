@@ -9,14 +9,17 @@ import {
   AXIS_COUNT,
   HEATMAP_AXES,
   LEGEND_TICKS,
+  NO_AXIS,
   RANK_ORDINALS,
 } from "@/lib/heatmap";
 import { oppositeOf } from "@/lib/ideology-fichas";
 import { cn } from "@/lib/utils";
 import {
   IDEOLOGY_META,
+  NO_FRAME,
   type IdeologyClass,
   type IdeologyDistribution,
+  type NoFrame,
 } from "@/types/ideology";
 
 /** El radar 3D (three.js) solo se descarga donde se usa, y nunca en SSR. */
@@ -31,10 +34,12 @@ const IdeologyRadar3D = dynamic(
 );
 
 interface IdeologyHeatmapProps {
-  /** Distribución de 8 clases de la noticia (suma 1). */
+  /** Distribución de 8 clases de la noticia (con `noFrame` suman 1). */
   probabilities: IdeologyDistribution;
   /** Clase que se encara al inicio (la predicha). */
   focus: IdeologyClass;
+  /** Novena salida. Si es la predicha, el mapa abre sin elegir una clase. */
+  noFrame?: NoFrame | null;
   /** Nombre accesible del grupo de ejes. */
   label: string;
   /** Muestra la descripción de la clase en la lectura. */
@@ -56,16 +61,19 @@ interface IdeologyHeatmapProps {
 export function IdeologyHeatmap({
   probabilities,
   focus,
+  noFrame,
   label,
   showDescription = true,
   surface = "card",
   className,
 }: IdeologyHeatmapProps) {
-  const focusIndex = HEATMAP_AXES.indexOf(focus);
+  const focusIndex = noFrame?.predicted ? NO_AXIS : HEATMAP_AXES.indexOf(focus);
   const [pinned, setPinned] = useState(focusIndex);
   const [preview, setPreview] = useState<number | null>(null);
   const [flat, setFlat] = useState(false);
   const active = preview ?? pinned;
+  // Sin clase elegida, el tabulador entra por el primer eje.
+  const tabStop = pinned === NO_AXIS ? 0 : pinned;
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   // Otra noticia (u otro veredicto): la lectura vuelve a la clase predicha.
@@ -104,7 +112,7 @@ export function IdeologyHeatmap({
         role="radio"
         aria-checked={index === pinned}
         aria-label={`${meta.label}, ${formatProbability(probability)}`}
-        tabIndex={index === pinned ? 0 : -1}
+        tabIndex={index === tabStop ? 0 : -1}
         onClick={() => setPinned(index)}
         onKeyDown={(event) => onKeyDown(event, index)}
         onPointerEnter={() => setPreview(index)}
@@ -128,17 +136,6 @@ export function IdeologyHeatmap({
       </button>
     );
   };
-
-  const activeClass = HEATMAP_AXES[active];
-  const activeMeta = IDEOLOGY_META[activeClass];
-  const activeProbability = probabilities[activeClass];
-  const opposite = oppositeOf(activeClass);
-  const pairTotal = activeProbability + probabilities[opposite];
-  const pairShare =
-    pairTotal > 0 ? Math.round((activeProbability / pairTotal) * 100) : 50;
-  const rank = HEATMAP_AXES.toSorted(
-    (a, b) => probabilities[b] - probabilities[a]
-  ).indexOf(activeClass);
 
   return (
     <figure
@@ -173,39 +170,100 @@ export function IdeologyHeatmap({
       </div>
 
       <div className="mt-5 grid gap-6 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] @2xl:gap-10">
-        {/* Lectura de la clase activa. */}
-        <div aria-live="off" className="min-h-[6.5rem] border-t border-border pt-4">
-          <div className="flex items-baseline gap-2.5">
-            <span
-              aria-hidden
-              className="size-2.5 shrink-0 translate-y-[-1px] rounded-full"
-              style={{ backgroundColor: activeMeta.cssVar }}
-            />
-            <p className="font-display text-xl font-bold tracking-tight">
-              {activeMeta.label}
-            </p>
-            <p className="ml-auto font-mono text-xl font-semibold tabular-nums">
-              {formatProbability(activeProbability)}
-            </p>
-          </div>
-          <p className="mt-1 font-mono text-2xs leading-5 text-muted-foreground">
-            <span className="tabular-nums text-foreground">
-              {RANK_ORDINALS[rank]}
-            </span>{" "}
-            de 8 · frente a {IDEOLOGY_META[opposite].label}:{" "}
-            <span className="tabular-nums text-foreground">{pairShare} %</span>{" "}
-            del par
-          </p>
-          {showDescription && (
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {activeMeta.description}
-            </p>
-          )}
-        </div>
+        {active === NO_AXIS ? (
+          <NoFrameReading probability={noFrame?.probability ?? 0} />
+        ) : (
+          <ClassReading
+            ideologyClass={HEATMAP_AXES[active]}
+            probabilities={probabilities}
+            showDescription={showDescription}
+          />
+        )}
 
         <HeatLegend flat={flat} />
       </div>
     </figure>
+  );
+}
+
+/** Lectura de la clase activa. */
+function ClassReading({
+  ideologyClass,
+  probabilities,
+  showDescription,
+}: {
+  ideologyClass: IdeologyClass;
+  probabilities: IdeologyDistribution;
+  showDescription: boolean;
+}) {
+  const meta = IDEOLOGY_META[ideologyClass];
+  const probability = probabilities[ideologyClass];
+  const opposite = oppositeOf(ideologyClass);
+  const pairTotal = probability + probabilities[opposite];
+  const pairShare =
+    pairTotal > 0 ? Math.round((probability / pairTotal) * 100) : 50;
+  const rank = HEATMAP_AXES.toSorted(
+    (a, b) => probabilities[b] - probabilities[a]
+  ).indexOf(ideologyClass);
+
+  return (
+    <div aria-live="off" className="min-h-[6.5rem] border-t border-border pt-4">
+      <div className="flex items-baseline gap-2.5">
+        <span
+          aria-hidden
+          className="size-2.5 shrink-0 translate-y-[-1px] rounded-full"
+          style={{ backgroundColor: meta.cssVar }}
+        />
+        <p className="font-display text-xl font-bold tracking-tight">
+          {meta.label}
+        </p>
+        <p className="ml-auto font-mono text-xl font-semibold tabular-nums">
+          {formatProbability(probability)}
+        </p>
+      </div>
+      <p className="mt-1 font-mono text-2xs leading-5 text-muted-foreground">
+        <span className="tabular-nums text-foreground">
+          {RANK_ORDINALS[rank]}
+        </span>{" "}
+        de 8 · frente a {IDEOLOGY_META[opposite].label}:{" "}
+        <span className="tabular-nums text-foreground">{pairShare} %</span> del
+        par
+      </p>
+      {showDescription && (
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          {meta.description}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Lectura de un texto sin encuadre, mientras no se elija una clase. */
+function NoFrameReading({ probability }: { probability: number }) {
+  return (
+    <div aria-live="off" className="min-h-[6.5rem] border-t border-border pt-4">
+      <div className="flex items-baseline gap-2.5">
+        <span
+          aria-hidden
+          className="size-2.5 shrink-0 translate-y-[-1px] rounded-full border-[1.5px] border-muted-foreground"
+        />
+        <p className="font-display text-xl font-bold tracking-tight">
+          {NO_FRAME.label}
+        </p>
+        <p className="ml-auto whitespace-nowrap font-mono text-xl font-semibold tabular-nums">
+          {formatProbability(probability)}
+        </p>
+      </div>
+      <p className="mt-1 font-mono text-2xs leading-5 text-muted-foreground">
+        las ocho clases suman{" "}
+        <span className="tabular-nums text-foreground">
+          {formatProbability(1 - probability)}
+        </span>
+      </p>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+        Elija una clase del mapa para ver su lectura.
+      </p>
+    </div>
   );
 }
 

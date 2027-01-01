@@ -28,6 +28,7 @@ export function ArticleCard({ article }: ArticleCardProps) {
     <article className="group relative flex h-full flex-col has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-offset-4 has-[a:focus-visible]:ring-offset-background motion-safe:transition-[transform,box-shadow] motion-safe:duration-200 motion-safe:ease-out-expo motion-safe:hover:shadow-lg motion-safe:hover:shadow-foreground/15 motion-safe:hover:[transform:perspective(900px)_rotateX(1.6deg)_translateY(-5px)]">
       <IdeologyStrip
         probabilities={article.ideology.probabilities}
+        noFrame={article.ideology.noFrame?.probability}
         className="origin-top motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out-expo motion-safe:group-hover:scale-y-150"
       />
 
@@ -78,6 +79,7 @@ export function ArticleCard({ article }: ArticleCardProps) {
         <div className="mt-auto pt-3">
           <IdeologyBadge
             ideologyClass={article.ideology.predicted}
+            noFrame={article.ideology.noFrame?.predicted}
             confidence={article.ideology.confidence}
           />
         </div>

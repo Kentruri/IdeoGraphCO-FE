@@ -76,6 +76,7 @@ export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <IdeologyBadge
                 ideologyClass={article.ideology.predicted}
+                noFrame={article.ideology.noFrame?.predicted}
                 confidence={article.ideology.confidence}
                 size="md"
               />
@@ -85,6 +86,7 @@ export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
             </div>
             <IdeologyStrip
               probabilities={article.ideology.probabilities}
+              noFrame={article.ideology.noFrame?.probability}
               className="h-1.5"
             />
           </div>

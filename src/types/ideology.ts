@@ -33,6 +33,31 @@ export const OPPOSITE_PAIRS: ReadonlyArray<
   ["conservadurismo", "progresismo"],
 ];
 
+/**
+ * Novena salida del clasificador final: el texto es político, pero no encuadra
+ * el hecho desde ninguna de las ocho clases. No es una clase ideológica, así
+ * que no tiene color: se dibuja sin tinta, solo el contorno.
+ */
+export const NO_FRAME = {
+  /** Su nombre en el contrato del BE y en el filtro `ideology`. */
+  key: "sin_encuadre",
+  label: "Sin encuadre",
+  title: "Sin encuadre ideológico",
+  description:
+    "Habla de política, pero cuenta el hecho sin encuadrarlo desde ninguna de las ocho clases.",
+} as const;
+
+/** Lo que el modelo puede predecir para un texto: una clase o «sin encuadre». */
+export type Prediction = IdeologyClass | (typeof NO_FRAME)["key"];
+
+/** La novena salida en una clasificación. */
+export interface NoFrame {
+  /** Frente a las ocho clases, en [0, 1]. */
+  probability: number;
+  /** true si es la más probable de las nueve: el modelo no asigna una clase. */
+  predicted: boolean;
+}
+
 export interface IdeologyMeta {
   /** Etiqueta legible en español. */
   label: string;

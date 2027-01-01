@@ -29,7 +29,7 @@ const STEPS = [
   },
   {
     term: "Distribución",
-    body: "La salida softmax reparte el encuadre entre las ocho clases; la mayor es la clase predicha.",
+    body: "La salida softmax reparte el encuadre entre las ocho clases; la mayor es la clase predicha. Una novena salida, «sin encuadre», recoge los textos políticos que no se organizan desde ninguna de ellas.",
   },
 ];
 

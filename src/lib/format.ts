@@ -31,16 +31,21 @@ export function formatPublishedAt(isoDate: string): string {
   return dateFormatter.format(date);
 }
 
-/** 0.4231 → "42,3 %" */
+/**
+ * 0.4231 → "42,3 %". Lo que redondearía a 100 se escribe "> 99,9 %": es la
+ * probabilidad que calcula el modelo, no una certeza.
+ */
 export function formatProbability(value: number): string {
+  if (value >= 0.9995) return "> 99,9 %";
   return `${(value * 100).toLocaleString(LOCALE, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   })} %`;
 }
 
-/** 0.4231 → "42 %" (para badges compactos). */
+/** 0.4231 → "42 %" (para badges compactos); 0.998 → "> 99 %". */
 export function formatConfidence(value: number): string {
+  if (value >= 0.995) return "> 99 %";
   return `${Math.round(value * 100)} %`;
 }
 

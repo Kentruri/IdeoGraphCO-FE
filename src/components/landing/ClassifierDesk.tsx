@@ -26,6 +26,7 @@ import {
 import type { ArticleIdeology, NotPoliticalCategory } from "@/types/article";
 import {
   IDEOLOGY_META,
+  NO_FRAME,
   type IdeologyClass,
   type IdeologyDistribution as Distribution,
 } from "@/types/ideology";
@@ -36,6 +37,16 @@ const MAX_LENGTH = 30000;
 const TITLE_MAX_LENGTH = 300;
 // Compás de imprenta: el veredicto "se compone" antes de estamparse.
 const COMPOSE_MS = 520;
+/** En un computador el modelo suele responder antes; en la web pública, no. */
+const SLOW_MS = 4000;
+/**
+ * Medido en la web pública: 13 a 17 s una noticia típica y algo más de un
+ * minuto las más largas (deploy/vercel/README.md de IdeoGraphCO-BE).
+ */
+const SLOW_NOTICE =
+  "Puede tardar unos 15 segundos; con un texto largo, más de un minuto.";
+/** Del borde superior del panel al final del aviso de espera, en px. */
+const WAIT_HEIGHT = 330;
 /* 16 px en el celular: con menos, iOS acerca la página al enfocar el campo. */
 const FIELD_CLASS =
   "mt-2 w-full border border-field bg-card font-mono text-base shadow-none outline-none transition-colors duration-150 ease-out-expo placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive md:text-sm";
@@ -53,6 +64,8 @@ interface DeskVerdict {
   predicted: IdeologyClass;
   confidence: number;
   distribution: Distribution;
+  /** Novena salida; null con un modelo de ocho o con el léxico del navegador. */
+  noFrame: ArticleIdeology["noFrame"];
   /** Quién lo emitió: el modelo servido por el BE o el léxico del navegador. */
   origin:
     | {
@@ -66,7 +79,8 @@ interface DeskVerdict {
 
 type DeskState =
   | { phase: "idle" }
-  | { phase: "composing" }
+  // `slow`: la espera ya pasó de SLOW_MS y se dice cuánto puede tardar.
+  | { phase: "composing"; slow?: boolean }
   | { phase: "verdict"; verdict: DeskVerdict }
   // Solo si el BE tiene GEMINI_API_KEY: su filtro dijo que no es una
   // noticia política colombiana. Sin clave el BE clasifica todo texto.
@@ -81,6 +95,7 @@ function fromModel(
     predicted: ideology.predicted,
     confidence: ideology.confidence,
     distribution: ideology.probabilities,
+    noFrame: ideology.noFrame,
     origin: { kind: "model", modelVersion: ideology.modelVersion, request },
   };
 }
@@ -90,6 +105,7 @@ function fromDemo(demo: DemoVerdict): DeskVerdict {
     predicted: demo.predicted,
     confidence: demo.confidence,
     distribution: demo.distribution,
+    noFrame: null,
     origin: { kind: "demo", signals: demo.signals, hasSignals: demo.hasSignals },
   };
 }
@@ -101,9 +117,16 @@ function fromDemo(demo: DemoVerdict): DeskVerdict {
 function announcement(state: DeskState): string {
   switch (state.phase) {
     case "composing":
-      return "Componiendo el veredicto.";
-    case "verdict":
-      return `Veredicto: ${IDEOLOGY_META[state.verdict.predicted].label}, ${formatProbability(state.verdict.confidence)} de probabilidad.`;
+      return state.slow
+        ? `Componiendo el veredicto. ${SLOW_NOTICE}`
+        : "Componiendo el veredicto.";
+    case "verdict": {
+      const { predicted, confidence, noFrame } = state.verdict;
+      const label = noFrame?.predicted
+        ? NO_FRAME.title
+        : IDEOLOGY_META[predicted].label;
+      return `Veredicto: ${label}, ${formatProbability(confidence)} de probabilidad.`;
+    }
     case "rejected":
       return "El texto no parece una noticia política y no se clasificó.";
     case "error":
@@ -127,7 +150,9 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
   const [state, setState] = useState<DeskState>({ phase: "idle" });
   const [textError, setTextError] = useState<string | null>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const composingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const slowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Solo cuenta la última petición: un envío anterior que responda tarde
   // no debe pisar el veredicto del texto actual.
   const lastRequest = useRef(0);
@@ -136,6 +161,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
   useEffect(
     () => () => {
       if (composingTimer.current) clearTimeout(composingTimer.current);
+      if (slowTimer.current) clearTimeout(slowTimer.current);
     },
     []
   );
@@ -154,6 +180,21 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
     );
   }
 
+  /**
+   * En una columna el veredicto queda debajo del botón: sin esto, en un
+   * teléfono no se verían ni la espera ni el resultado. En dos columnas el
+   * panel ya está a la vista y la página no se mueve.
+   */
+  function showPanel() {
+    const panel = panelRef.current;
+    if (!panel) return;
+    // Sin mirar el alto: un veredicto anterior, más largo, aún está puesto.
+    const { top } = panel.getBoundingClientRect();
+    const visible = window.visualViewport?.height ?? window.innerHeight;
+    if (top >= 0 && top + WAIT_HEIGHT < visible) return;
+    panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (length < MIN_LENGTH) {
@@ -166,7 +207,9 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
       return;
     }
     if (composingTimer.current) clearTimeout(composingTimer.current);
+    if (slowTimer.current) clearTimeout(slowTimer.current);
     const request = ++lastRequest.current;
+    showPanel();
 
     if (!USES_MODEL) {
       if (!reduce) setState({ phase: "composing" });
@@ -175,15 +218,21 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
     }
 
     setState({ phase: "composing" });
+    slowTimer.current = setTimeout(
+      () => setState({ phase: "composing", slow: true }),
+      SLOW_MS
+    );
     const started = Date.now();
     const sent = { title: title.trim(), text: text.trim() };
     try {
       const result = await classifyText(sent).unwrap();
       if (request !== lastRequest.current) return;
+      clearTimeout(slowTimer.current);
       // Si el modelo responde antes del compás, se espera lo que falta.
       stampAfter(fromModel(result, sent), COMPOSE_MS - (Date.now() - started));
     } catch (error) {
       if (request !== lastRequest.current) return;
+      clearTimeout(slowTimer.current);
       const failure = toClassifyFailure(error);
       setState(
         failure.kind === "not_political"
@@ -210,7 +259,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
       <SectionOpen
         as={standalone ? "h1" : "h2"}
         title="Mesa de redacción"
-        lede="Pegue una noticia política colombiana (una nota, un análisis o una columna) y el clasificador repartirá su encuadre entre las ocho clases."
+        lede="Pegue una noticia política colombiana (una nota, un análisis o una columna) y el clasificador repartirá su encuadre entre las ocho clases, o dirá que no lo tiene."
       />
 
       <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-8">
@@ -283,6 +332,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
 
         {/* El veredicto */}
         <section
+          ref={panelRef}
           aria-labelledby="veredicto-editorial"
           aria-busy={state.phase === "composing"}
           className="rule-double relative min-h-[22rem] bg-card px-6 pb-6 pt-5 ring-1 ring-border sm:px-7"
@@ -345,9 +395,21 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
                     />
                   ))}
                 </div>
-                <p className="font-mono text-xs text-muted-foreground">
-                  componiendo el veredicto…
-                </p>
+                {/* Fuera del flujo: al aparecer, el aviso no mueve los puntos. */}
+                <div className="relative flex w-full justify-center">
+                  <p className="font-mono text-xs text-muted-foreground">
+                    componiendo el veredicto…
+                  </p>
+                  {state.slow && (
+                    <motion.p
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="absolute top-full mt-4 max-w-xs text-center text-sm leading-6 text-muted-foreground"
+                    >
+                      {SLOW_NOTICE}
+                    </motion.p>
+                  )}
+                </div>
               </motion.div>
             )}
 
@@ -417,6 +479,7 @@ function VerdictSheet({
 }) {
   const meta = IDEOLOGY_META[verdict.predicted];
   const { origin } = verdict;
+  const noFrame = verdict.noFrame?.predicted ?? false;
   // La explicación en vivo solo existe donde el BE la tiene activa.
   const { data: health } = useGetHealthQuery(undefined, {
     skip: origin.kind !== "model",
@@ -432,7 +495,7 @@ function VerdictSheet({
     >
       {/* Titular del veredicto: se imprime de izquierda a derecha. */}
       <h3 className="font-display text-3xl font-extrabold tracking-tight motion-safe:animate-ink-print md:text-4xl">
-        {meta.label}
+        {noFrame ? NO_FRAME.title : meta.label}
       </h3>
 
       <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -450,10 +513,17 @@ function VerdictSheet({
         </p>
       </div>
 
+      {noFrame && (
+        <p className="mt-3 max-w-prose text-sm leading-6 text-muted-foreground">
+          {NO_FRAME.description}
+        </p>
+      )}
+
       <IdeologyHeatmap
         className="my-6 border-y border-border py-6"
         probabilities={verdict.distribution}
         focus={verdict.predicted}
+        noFrame={verdict.noFrame}
         label="Mapa de calor del veredicto por clase"
         showDescription={false}
       />
@@ -461,6 +531,7 @@ function VerdictSheet({
       <IdeologyDistribution
         probabilities={verdict.distribution}
         predicted={verdict.predicted}
+        noFrame={verdict.noFrame}
       />
 
       {origin.kind === "demo" && origin.signals.length > 0 && (
@@ -481,7 +552,7 @@ function VerdictSheet({
           : "Demostración con léxico ilustrativo en el navegador; no es el modelo del trabajo de grado."}
       </p>
 
-      {origin.kind === "model" && health?.desk_explanations && (
+      {origin.kind === "model" && !noFrame && health?.desk_explanations && (
         <LiveExplanation
           className="mt-6"
           request={origin.request}

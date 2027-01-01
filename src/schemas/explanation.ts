@@ -100,6 +100,7 @@ export const retryEventSchema = z.object({ reason: z.string().min(1) });
 export const EXPLAIN_ERROR_CODES = [
   "busy",
   "not_political",
+  "no_frame",
   "classifier_unavailable",
   "explainer_unavailable",
   "explanation_failed",
