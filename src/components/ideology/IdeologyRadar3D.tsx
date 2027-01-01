@@ -76,12 +76,20 @@ const GLOW = { spread: 0.055, light: 0.5, dark: 0.7 };
 /** Anillos del plato; 12,5 % es el reparto uniforme. */
 const UNIFORM = 1 / AXIS_COUNT;
 const RINGS = [...ISO_LEVELS, 1];
+/**
+ * Cifras de los anillos. Van primero las que explica el texto: el borde y el
+ * reparto uniforme.
+ */
 const RING_TICKS: ReadonlyArray<readonly [number, string]> = [
-  [0.125, "12,5"],
-  [0.25, "25"],
-  [0.5, "50"],
   [1, "100 %"],
+  [0.125, "12,5"],
+  [0.5, "50"],
+  [0.25, "25"],
 ];
+/** Cuántas se ven: todas si ninguna toca a otra; si no, solo las primeras. */
+const TICK_COUNTS = [RING_TICKS.length, 2, 1];
+/** Hasta dónde llega la tinta desde el centro de la línea, en altos de línea. */
+const TICK_INK = { digit: 0.44, comma: 0.7 };
 const RAMP_STEPS = 256;
 
 /* La caja de referencia, centrada en el radar. Cada plano de rejilla se
@@ -159,6 +167,25 @@ function axisAngle(index: number) {
 
 function wrapAngle(angle: number) {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/** true si ninguna caja toca a otra. */
+function areApart(boxes: readonly Box[]) {
+  return boxes.every((a, index) =>
+    boxes
+      .slice(index + 1)
+      .every(
+        (b) =>
+          a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top
+      )
+  );
 }
 
 /** Radio de una clase según su nivel de calor (raíz de la probabilidad). */
@@ -584,8 +611,10 @@ export default function IdeologyRadar3D({
         y = Math.min(height - halfHeight, Math.max(halfHeight, y));
         element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
       });
-      // Cifras de los anillos, entre el eje 0 y el 1 (como en el radar 2D).
-      RING_TICKS.forEach(([ring], index) => {
+      // Cifras de los anillos, entre el eje 0 y el 1 (como en el radar 2D). La
+      // perspectiva las junta: en un mapa angosto, o visto de canto, se montan.
+      const ticks: Box[] = [];
+      RING_TICKS.forEach(([ring, text], index) => {
         const element = tickRefs.current[index];
         if (!element) return;
         const [x, y] = toScreen(
@@ -595,6 +624,18 @@ export default function IdeologyRadar3D({
           height
         );
         element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+        const halfWidth = element.offsetWidth / 2;
+        const line = element.offsetHeight;
+        ticks.push({
+          left: x - halfWidth,
+          right: x + halfWidth,
+          top: y - line * TICK_INK.digit,
+          bottom: y + line * (text.includes(",") ? TICK_INK.comma : TICK_INK.digit),
+        });
+      });
+      const shown = TICK_COUNTS.find((count) => areApart(ticks.slice(0, count))) ?? 1;
+      tickRefs.current.forEach((element, index) => {
+        if (element) element.style.opacity = index < shown ? "1" : "0";
       });
     };
 
@@ -926,7 +967,7 @@ export default function IdeologyRadar3D({
               tickRefs.current[index] = node;
             }}
             aria-hidden
-            className="pointer-events-none absolute left-0 top-0 z-[1] font-mono text-[0.5625rem] leading-none text-muted-foreground tabular-nums will-change-transform"
+            className="pointer-events-none absolute left-0 top-0 z-[1] font-mono text-[0.5625rem] leading-none text-muted-foreground tabular-nums opacity-0 will-change-transform motion-safe:transition-opacity motion-safe:duration-150"
           >
             {text}
           </span>
