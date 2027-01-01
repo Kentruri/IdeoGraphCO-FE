@@ -24,7 +24,7 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
 }
 
-/** Predicción más repetida entre las fuentes clasificadas. */
+/** Predicción más repetida entre las fuentes clasificadas, y si hay empate. */
 function predominantPrediction(sources: ArticleSource[]) {
   const counts = new Map<Prediction, number>();
   for (const source of sources) {
@@ -32,11 +32,15 @@ function predominantPrediction(sources: ArticleSource[]) {
     const label = predictionOf(source.ideology);
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
-  let best: { label: Prediction; count: number } | null = null;
-  for (const [label, count] of counts) {
-    if (!best || count > best.count) best = { label, count };
-  }
-  return best ? { ...best, total: [...counts.values()].reduce((a, b) => a + b, 0) } : null;
+  const [first, second] = [...counts].sort((a, b) => b[1] - a[1]);
+  if (!first) return null;
+  const [label, count] = first;
+  return {
+    label,
+    count,
+    total: [...counts.values()].reduce((a, b) => a + b, 0),
+    tied: second?.[1] === count,
+  };
 }
 
 interface TriangulatedStoryProps {
@@ -157,17 +161,24 @@ export function TriangulatedStory({ synthesized, sources }: TriangulatedStoryPro
             </div>
             {predominant && (
               <p className="mt-3 max-w-prose text-sm leading-6 text-muted-foreground">
-                {predictionOf(reading) === predominant.label
-                  ? "Coincide"
-                  : "Difiere"}{" "}
-                {predominant.label === NO_FRAME.key
-                  ? `con la lectura predominante entre las fuentes (${NO_FRAME.label}`
-                  : `con la clase predominante entre las fuentes (${IDEOLOGY_META[predominant.label].label}`}
-                ,{" "}
-                <span className="tabular-nums">
-                  {predominant.count} de {predominant.total}
-                </span>
-                ). La distribución describe el encuadre del texto, no la
+                {predominant.tied ? (
+                  "Ninguna lectura predomina entre las fuentes"
+                ) : (
+                  <>
+                    {predictionOf(reading) === predominant.label
+                      ? "Coincide"
+                      : "Difiere"}{" "}
+                    {predominant.label === NO_FRAME.key
+                      ? `con la lectura predominante entre las fuentes (${NO_FRAME.label}`
+                      : `con la clase predominante entre las fuentes (${IDEOLOGY_META[predominant.label].label}`}
+                    ,{" "}
+                    <span className="tabular-nums">
+                      {predominant.count} de {predominant.total}
+                    </span>
+                    )
+                  </>
+                )}
+                . La distribución describe el encuadre del texto, no la
                 veracidad de los hechos.
               </p>
             )}
