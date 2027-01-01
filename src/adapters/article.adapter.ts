@@ -15,6 +15,7 @@ import type {
   SynthesizedArticle,
   SynthesizedDTO,
 } from "@/types/article";
+import { IDEOLOGY_CLASSES } from "@/types/ideology";
 
 /**
  * Capa de adaptación DTO → modelo de UI (mismo patrón que `adapter/` en
@@ -32,11 +33,26 @@ function sourceDisplayName(
   return dto.source_display_name?.trim() || dto.source_name;
 }
 
+/**
+ * El BE manda las ocho clases repartidas entre sí (suman 1) y `sin_encuadre`
+ * aparte. Aquí quedan en la misma escala, para que lo que se ve sume 100 %.
+ */
 export function adaptClassification(dto: ClassificationDTO): ArticleIdeology {
+  const noFrame = dto.sin_encuadre ?? null;
+  // El BE redondea a 4 decimales: con 1,0 las ocho quedarían en cero y se
+  // perdería cuál pesa más.
+  const share = Math.max(1 - (noFrame?.probability ?? 0), 1e-6);
+  const probabilities = { ...dto.probabilities };
+  for (const ideologyClass of IDEOLOGY_CLASSES) {
+    probabilities[ideologyClass] *= share;
+  }
   return {
     predicted: dto.label,
-    probabilities: dto.probabilities,
-    confidence: dto.probabilities[dto.label],
+    probabilities,
+    confidence: noFrame?.predicted
+      ? noFrame.probability
+      : probabilities[dto.label],
+    noFrame,
     modelVersion: dto.model_version,
   };
 }
