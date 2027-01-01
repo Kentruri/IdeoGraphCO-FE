@@ -37,6 +37,14 @@ const MAX_LENGTH = 30000;
 const TITLE_MAX_LENGTH = 300;
 // Compás de imprenta: el veredicto "se compone" antes de estamparse.
 const COMPOSE_MS = 520;
+/** En un computador el modelo suele responder antes; en la web pública, no. */
+const SLOW_MS = 4000;
+/**
+ * Medido en la web pública: 13 a 17 s una noticia típica y algo más de un
+ * minuto las más largas (deploy/vercel/README.md de IdeoGraphCO-BE).
+ */
+const SLOW_NOTICE =
+  "Puede tardar unos 15 segundos; con un texto largo, más de un minuto.";
 /* 16 px en el celular: con menos, iOS acerca la página al enfocar el campo. */
 const FIELD_CLASS =
   "mt-2 w-full border border-field bg-card font-mono text-base shadow-none outline-none transition-colors duration-150 ease-out-expo placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive md:text-sm";
@@ -69,7 +77,8 @@ interface DeskVerdict {
 
 type DeskState =
   | { phase: "idle" }
-  | { phase: "composing" }
+  // `slow`: la espera ya pasó de SLOW_MS y se dice cuánto puede tardar.
+  | { phase: "composing"; slow?: boolean }
   | { phase: "verdict"; verdict: DeskVerdict }
   // Solo si el BE tiene GEMINI_API_KEY: su filtro dijo que no es una
   // noticia política colombiana. Sin clave el BE clasifica todo texto.
@@ -106,7 +115,9 @@ function fromDemo(demo: DemoVerdict): DeskVerdict {
 function announcement(state: DeskState): string {
   switch (state.phase) {
     case "composing":
-      return "Componiendo el veredicto.";
+      return state.slow
+        ? `Componiendo el veredicto. ${SLOW_NOTICE}`
+        : "Componiendo el veredicto.";
     case "verdict": {
       const { predicted, confidence, noFrame } = state.verdict;
       const label = noFrame?.predicted
@@ -138,6 +149,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
   const [textError, setTextError] = useState<string | null>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const composingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const slowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Solo cuenta la última petición: un envío anterior que responda tarde
   // no debe pisar el veredicto del texto actual.
   const lastRequest = useRef(0);
@@ -146,6 +158,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
   useEffect(
     () => () => {
       if (composingTimer.current) clearTimeout(composingTimer.current);
+      if (slowTimer.current) clearTimeout(slowTimer.current);
     },
     []
   );
@@ -176,6 +189,7 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
       return;
     }
     if (composingTimer.current) clearTimeout(composingTimer.current);
+    if (slowTimer.current) clearTimeout(slowTimer.current);
     const request = ++lastRequest.current;
 
     if (!USES_MODEL) {
@@ -185,15 +199,21 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
     }
 
     setState({ phase: "composing" });
+    slowTimer.current = setTimeout(
+      () => setState({ phase: "composing", slow: true }),
+      SLOW_MS
+    );
     const started = Date.now();
     const sent = { title: title.trim(), text: text.trim() };
     try {
       const result = await classifyText(sent).unwrap();
       if (request !== lastRequest.current) return;
+      clearTimeout(slowTimer.current);
       // Si el modelo responde antes del compás, se espera lo que falta.
       stampAfter(fromModel(result, sent), COMPOSE_MS - (Date.now() - started));
     } catch (error) {
       if (request !== lastRequest.current) return;
+      clearTimeout(slowTimer.current);
       const failure = toClassifyFailure(error);
       setState(
         failure.kind === "not_political"
@@ -355,9 +375,21 @@ export function ClassifierDesk({ standalone = false }: { standalone?: boolean })
                     />
                   ))}
                 </div>
-                <p className="font-mono text-xs text-muted-foreground">
-                  componiendo el veredicto…
-                </p>
+                {/* Fuera del flujo: al aparecer, el aviso no mueve los puntos. */}
+                <div className="relative flex w-full justify-center">
+                  <p className="font-mono text-xs text-muted-foreground">
+                    componiendo el veredicto…
+                  </p>
+                  {state.slow && (
+                    <motion.p
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="absolute top-full mt-4 max-w-xs text-center text-sm leading-6 text-muted-foreground"
+                    >
+                      {SLOW_NOTICE}
+                    </motion.p>
+                  )}
+                </div>
               </motion.div>
             )}
 
